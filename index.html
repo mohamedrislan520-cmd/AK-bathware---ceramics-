@@ -87,7 +87,6 @@
       border-color: var(--primary) !important;
     }
 
-    /* Main Dashboard Bar (Home + Brand) */
     .main-mode-bar {
       max-width: 1200px;
       margin: 14px auto 0;
@@ -98,7 +97,6 @@
       align-items: center;
     }
 
-    /* 2 Categories Filter Panel on Home */
     .cat-cascade-panel {
       max-width: 1200px;
       margin: 12px auto 0;
@@ -137,7 +135,6 @@
       color: var(--primary);
     }
 
-    /* Brand Directory Quick View */
     .brands-section {
       max-width: 1200px;
       margin: 16px auto 0;
@@ -224,7 +221,6 @@
       background: #fff;
     }
 
-    /* Scrollable Item Strip + Responsive Grid */
     .grid {
       max-width: 1200px;
       margin: 14px auto;
@@ -529,9 +525,30 @@
       font-size: 14px;
       background: #fff;
     }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 10px; }
-    .tab-btn { background: #f1f5f9; color: #334155; }
-    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    /* Ordered 1 to 10 Pill Tabs matching reference screenshot */
+    .tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 14px;
+    }
+    .tab-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background: #f1f5f9;
+      color: #1e293b;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
@@ -654,13 +671,11 @@
     </div>
   </header>
 
-  <!-- HOME DASHBOARD & BRAND QUICK SWITCHER -->
   <div class="main-mode-bar">
     <button class="btn-outline nav-mode-active" id="navHomeBtn" type="button" onclick="setPageView('home')">🏠 Home</button>
     <button class="btn-outline" id="navBrandsBtn" type="button" onclick="setPageView('brands')">🏷️ Brand (<span id="brandsCountHeader">0</span>)</button>
   </div>
 
-  <!-- BRAND DIRECTORY QUICK VIEW (Opened from Brand button) -->
   <section class="brands-section" id="brandsSection" style="display:none;">
     <div class="brands-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -681,7 +696,6 @@
     </div>
   </section>
 
-  <!-- HOME PAGE CONTENT -->
   <div id="homeContentWrapper">
     <section class="hero">
       <div class="hero-box">
@@ -700,7 +714,6 @@
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search catalog by item name, brand, role or category..." oninput="renderProducts()" />
     </div>
 
-    <!-- 2 CATEGORIES + BRAND SELECT DROPDOWNS -->
     <div class="cat-cascade-panel" id="categoryCascadePanel">
       <div class="cat-select-card highlighted">
         <div class="cat-select-top">
@@ -727,12 +740,10 @@
       </div>
     </div>
 
-    <!-- SCROLLABLE & TOUCH-SELECTABLE ITEMS LIST -->
     <main class="grid" id="productGrid"></main>
   </div>
 
   <script>
-    // === SUPABASE CONFIG ===
     const SUPABASE_URL = 'https://zfrzkpwvgavojanfrezc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_n0wu5gjwwKintCZnlIaZHg_gzmyy8ph';
     const sbClient = (window.supabase && SUPABASE_URL.startsWith('http'))
@@ -743,7 +754,6 @@
     const ADMIN_PIN = '1234';
   </script>
 
-  <!-- Customer Photo Open / Lightbox Modal (No Price Shown to Customer) -->
   <div class="overlay" id="photoViewerModal" onclick="if(event.target===this) closeModal('photoViewerModal')">
     <div class="modal lightbox-modal">
       <div class="modal-head" style="border-bottom-color:#334155; margin-bottom:12px;">
@@ -834,7 +844,6 @@
     </div>
   </footer>
 
-  <!-- Customer Selection Modal -->
   <div class="overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head">
@@ -869,7 +878,6 @@
     </div>
   </div>
 
-  <!-- Admin Quotation Editor Modal -->
   <div class="overlay" id="quotationModal">
     <div class="modal" style="max-width:760px;">
       <div class="modal-head">
@@ -880,7 +888,6 @@
     </div>
   </div>
 
-  <!-- Quotation Bill Photo & Short Link Receipt Modal -->
   <div class="overlay" id="billModal">
     <div class="modal" style="max-width:560px;">
       <div class="modal-head no-print">
@@ -897,7 +904,6 @@
     </div>
   </div>
 
-  <!-- RK Admin PIN Gate -->
   <div class="overlay" id="pinModal">
     <div class="modal" style="max-width:400px;">
       <div class="modal-head">
@@ -913,7 +919,7 @@
     </div>
   </div>
 
-  <!-- RK Admin Panel: Strictly ordered -> 1. Brand (Name, Role, Detail + Add/Edit) -> 2. Category (2 Categories + Add/Edit/Delete) -> 3. Items -->
+  <!-- RK Admin Panel: Strictly ordered 1 to 10 -->
   <div class="overlay" id="adminModal">
     <div class="modal" style="max-width:980px;">
       <div class="modal-head">
@@ -922,21 +928,22 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tabItemsSetup', this)">📦 Brand, Category &amp; Items</button>
-        <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Selected Requests &amp; Quotation (<span id="activeOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Quotations (<span id="completedOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
+        <button class="tab-btn active" onclick="switchTab('tabBrand', this)">🏷️ Brand</button>
+        <button class="tab-btn" onclick="switchTab('tabCategory', this)">📂 Category</button>
+        <button class="tab-btn" onclick="switchTab('tabItems', this)">🧱 Items</button>
+        <button class="tab-btn" onclick="switchTab('tabSelectedRequests', this)">🧾 Selected Requests (<span id="activeOrderBadge">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('tabQuotation', this)">📝 Quotation</button>
+        <button class="tab-btn" onclick="switchTab('tabCompletedQuotations', this)">✅ Completed Quotations (<span id="completedOrderBadge">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('tabCustomerReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
-        <button class="tab-btn" onclick="switchTab('tabShop', this)">🏪 Shop Address &amp; Password</button>
-        <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud &amp; Backup</button>
+        <button class="tab-btn" onclick="switchTab('tabShopAddressPassword', this)">🏪 Shop Address &amp; Password</button>
+        <button class="tab-btn" onclick="switchTab('tabCloudBackup', this)">☁️ Cloud &amp; Backup</button>
       </div>
 
-      <!-- MAIN SETUP TAB: 1. BRAND -> 2. CATEGORY (2 ONLY) -> 3. ITEMS -->
-      <div id="tabItemsSetup" class="tab-pane active">
-
-        <!-- 1. FIRST: BRAND BOX (Name, Role, Detail + Add/Edit/Delete list) -->
+      <!-- 1. BRAND -->
+      <div id="tabBrand" class="tab-pane active">
         <div class="admin-block" id="adminBrandSection">
-          <div class="admin-block-title" id="brandFormTitle">1. 🏷️ Brand (Name, Role &amp; Detail)</div>
+          <div class="admin-block-title" id="brandFormTitle">🏷️ Brand (Name, Role &amp; Detail)</div>
           <input type="hidden" id="editBrandId" />
           <div class="form-grid">
             <div>
@@ -959,10 +966,12 @@
 
           <div class="brands-cards-grid" id="adminBrandsCardsGrid"></div>
         </div>
+      </div>
 
-        <!-- 2. SECOND (BELOW BRAND): 2 CATEGORIES (Add / Edit / Delete) -->
+      <!-- 2. CATEGORY -->
+      <div id="tabCategory" class="tab-pane">
         <div class="admin-block" id="adminCategorySection">
-          <div class="admin-block-title">2. 📂 Category (2 Categories Only — Add, Edit &amp; Delete)</div>
+          <div class="admin-block-title">📂 Category (2 Categories Only — Add, Edit &amp; Delete)</div>
           <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
             <div>
               <label>Category 1</label>
@@ -993,10 +1002,12 @@
 
           <div class="brands-cards-grid" id="adminCategoryCardsGrid"></div>
         </div>
+      </div>
 
-        <!-- 3. THIRD (BELOW CATEGORY): ITEMS (Add / Edit / Delete) -->
+      <!-- 3. ITEMS -->
+      <div id="tabItems" class="tab-pane">
         <div class="admin-block" id="adminItemSection">
-          <div class="admin-block-title" id="formModeTitle">3. 🧱 Items (Add / Edit / Delete)</div>
+          <div class="admin-block-title" id="formModeTitle">🧱 Items (Add / Edit / Delete)</div>
           <input type="hidden" id="editProdId" />
           <div class="form-grid">
             <div>
@@ -1052,8 +1063,9 @@
         </div>
       </div>
 
-      <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>📝 Quotation</strong> to calculate Sq.Ft ÷ Tile Size, edit pieces/prices, and generate the quotation bill.</p>
+      <!-- 4. SELECTED REQUESTS -->
+      <div id="tabSelectedRequests" class="tab-pane">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Customer selected requests received for quotation. Click <strong>📝 Quotation</strong> to prepare quotation.</p>
         <table>
           <thead>
             <tr>
@@ -1069,7 +1081,25 @@
         </table>
       </div>
 
-      <div id="tabCompletedOrders" class="tab-pane">
+      <!-- 5. QUOTATION -->
+      <div id="tabQuotation" class="tab-pane">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Select any active request or completed quotation below to calculate Sq.Ft ÷ Tile Size, edit pieces/prices, and generate the quotation bill photo.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Req. ID</th>
+              <th>Customer</th>
+              <th>Selected Items &amp; Units</th>
+              <th>Quotation Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminQuotationQueueTable"></tbody>
+        </table>
+      </div>
+
+      <!-- 6. COMPLETED QUOTATIONS -->
+      <div id="tabCompletedQuotations" class="tab-pane">
         <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">All completed quotations are saved in Supabase Cloud &amp; shown here.</p>
         <table>
           <thead>
@@ -1086,7 +1116,8 @@
         </table>
       </div>
 
-      <div id="tabReviews" class="tab-pane">
+      <!-- 7. CUSTOMER REVIEWS -->
+      <div id="tabCustomerReviews" class="tab-pane">
         <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View and manage customer reviews stored in Supabase Cloud.</p>
         <table>
           <thead>
@@ -1102,6 +1133,7 @@
         </table>
       </div>
 
+      <!-- 8. REPORTS -->
       <div id="tabReports" class="tab-pane">
         <div class="stat-grid">
           <div class="stat-card"><span>Active Selections</span><h3 id="repActiveOrders">0</h3></div>
@@ -1112,7 +1144,8 @@
         <button class="btn-primary" onclick="downloadCSVReport()">📥 Download Excel / CSV Report</button>
       </div>
 
-      <div id="tabShop" class="tab-pane">
+      <!-- 9. SHOP ADDRESS & PASSWORD -->
+      <div id="tabShopAddressPassword" class="tab-pane">
         <div class="form-grid">
           <div>
             <label>Shop Name</label>
@@ -1150,7 +1183,8 @@
         <button class="btn-primary" style="margin-top:14px;" onclick="saveSettings()">💾 Save Shop &amp; Password to Cloud</button>
       </div>
 
-      <div id="tabBackup" class="tab-pane">
+      <!-- 10. CLOUD & BACKUP -->
+      <div id="tabCloudBackup" class="tab-pane">
         <p style="font-size:13.5px; margin-bottom:12px;">Connected directly to your <strong>Supabase Cloud Database</strong> (<code>products</code>, <code>orders</code>, <code>reviews</code>, <code>store_settings</code>) with local backup support.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-primary" onclick="syncCloud()">🔄 Sync with Supabase Cloud</button>
@@ -1314,7 +1348,6 @@
       window._soToastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
 
-    /* === HOME & BRAND VIEW SWITCHER === */
     function setPageView(view) {
       currentPageView = view;
       const homeEl = document.getElementById('homeContentWrapper');
@@ -1336,7 +1369,6 @@
       }
     }
 
-    /* === 1. BRAND (Name, Role, Detail + Add / Edit / Delete) === */
     function saveBrandEntry() {
       const editId = (document.getElementById('editBrandId')?.value || '').trim();
       const name = (document.getElementById('brandNameInput')?.value || '').trim();
@@ -1385,7 +1417,7 @@
       document.getElementById('brandNameInput').value = b.name || '';
       document.getElementById('brandRoleInput').value = b.role || '';
       document.getElementById('brandDetailInput').value = b.detail || '';
-      document.getElementById('brandFormTitle').textContent = '1. 🏷️ Brand (Editing)';
+      document.getElementById('brandFormTitle').textContent = '🏷️ Brand (Editing)';
       document.getElementById('saveBrandBtn').textContent = '💾 Update Brand';
       document.getElementById('brandNameInput').focus();
     }
@@ -1410,7 +1442,7 @@
       if (document.getElementById('brandNameInput')) document.getElementById('brandNameInput').value = '';
       if (document.getElementById('brandRoleInput')) document.getElementById('brandRoleInput').value = '';
       if (document.getElementById('brandDetailInput')) document.getElementById('brandDetailInput').value = '';
-      if (document.getElementById('brandFormTitle')) document.getElementById('brandFormTitle').textContent = '1. 🏷️ Brand (Name, Role & Detail)';
+      if (document.getElementById('brandFormTitle')) document.getElementById('brandFormTitle').textContent = '🏷️ Brand (Name, Role & Detail)';
       if (document.getElementById('saveBrandBtn')) document.getElementById('saveBrandBtn').textContent = '➕ Add Brand';
     }
 
@@ -1470,7 +1502,6 @@
       showToast(`🔍 Showing items for "${brandName}"`);
     }
 
-    /* === 2. CATEGORY (2 CATEGORIES ONLY: Add / Edit / Delete) === */
     function syncCategoryInputsFromState() {
       const [c1, c2] = getTwoCategories();
       const s1 = document.getElementById('catSlot1Input');
@@ -1696,7 +1727,6 @@
       return { label, photoDesc, company, offer, saveAmt, offPct, matchedVar };
     }
 
-    /* === DYNAMIC MULTIPLE PHOTO SLOTS WITH PHOTO DESCRIPTION === */
     function initAdminPhotoSlots(slotsData = null) {
       if (Array.isArray(slotsData) && slotsData.length > 0) {
         adminPhotoSlots = slotsData.map(s => ({
@@ -1914,6 +1944,7 @@
       renderProducts();
       renderReviewProductOptions();
       renderPublicReviews();
+      renderQuotationQueue();
       updateOrderBadges();
       updateCartCount();
     }
@@ -1925,7 +1956,6 @@
       return merged.length ? merged : [FALLBACK_TILE_IMG];
     }
 
-    /* === CUSTOMER CATALOG VIEW (TOUCH & SCROLL SELECTABLE) === */
     function renderProducts() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
       const [c1, c2] = getTwoCategories();
@@ -2366,6 +2396,7 @@
       state.orders.unshift(order);
       saveState();
       updateOrderBadges();
+      renderQuotationQueue();
       cart = [];
       updateCartCount();
 
@@ -2582,6 +2613,7 @@
 
       saveState();
       renderAdminOrders();
+      renderQuotationQueue();
       renderAdminCompletedOrders();
       renderReports();
 
@@ -2865,6 +2897,7 @@
       state.completedOrders.unshift(order);
       saveState();
       renderAdminOrders();
+      renderQuotationQueue();
       renderAdminCompletedOrders();
       renderReports();
       updateOrderBadges();
@@ -2885,6 +2918,7 @@
       state.orders.unshift(order);
       saveState();
       renderAdminOrders();
+      renderQuotationQueue();
       renderAdminCompletedOrders();
       renderReports();
       updateOrderBadges();
@@ -3037,6 +3071,7 @@
       renderAdminBrandsGrid();
       renderAdminProducts();
       renderAdminOrders();
+      renderQuotationQueue();
       renderAdminCompletedOrders();
       renderAdminReviews();
       renderReports();
@@ -3079,7 +3114,6 @@
       });
     }
 
-    /* === 3. ITEMS (Add / Edit / Delete) === */
     async function saveProduct() {
       const id = document.getElementById('editProdId').value;
       const name = document.getElementById('pName').value.trim();
@@ -3259,6 +3293,28 @@
           </td>
         </tr>
       `).join('') : '<tr><td colspan="6">No active customer selections pending.</td></tr>';
+    }
+
+    function renderQuotationQueue() {
+      const tbody = document.getElementById('adminQuotationQueueTable');
+      if (!tbody) return;
+      const cur = state.settings.currency || 'Rs.';
+      const combined = [
+        ...state.orders.map(o => ({ ...o, _completed: false })),
+        ...state.completedOrders.map(o => ({ ...o, _completed: true }))
+      ];
+      tbody.innerHTML = combined.length ? combined.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong><br/><small>${o.date || ''}</small></td>
+          <td>${o.customer}<br/><small>${o.phone}</small></td>
+          <td>${formatOrderItemsSummary(o.items)}</td>
+          <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="openQuotationEditor('${o.id}', ${o._completed})">📝 Prepare / Edit Quotation</button>
+            <button class="btn-soft" onclick="openBillById('${o.id}', ${o._completed})">🧾 Bill Photo</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="5">No requests available for quotation yet.</td></tr>';
     }
 
     function renderAdminCompletedOrders() {
