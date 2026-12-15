@@ -199,6 +199,32 @@
     }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+    /* Cart Unit Selector & Dynamic Boxes */
+    .cart-item-card {
+      padding: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cart-unit-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cart-unit-controls label {
+      margin-bottom: 2px;
+      font-size: 11.5px;
+    }
+
     /* Dynamic Photo Slots in Admin */
     .photo-slots-wrapper {
       grid-column: 1 / -1;
@@ -552,7 +578,7 @@
     <div class="hero-box">
       <div>
         <h2 id="heroHeading">AK Bathware and Ceramic — Catalog &amp; Quotation Request</h2>
-        <p id="heroSub">Browse our Tiles, Bathroom Sets, Commodes, Basins &amp; Accessories catalog. Select items and send your selection — quotation &amp; pricing will be prepared and sent to you after review.</p>
+        <p id="heroSub">Browse our Tiles, Bathroom Sets, Commodes, Basins &amp; Accessories catalog. Select items, choose Quantity, Pieces, Sq. Ft or Size, and send for quotation.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="openCart()">📋 Send Selected Items</button>
@@ -672,7 +698,7 @@
     </div>
   </footer>
 
-  <!-- Customer Selection Modal (No Price Shown to Customer) -->
+  <!-- Customer Selection Modal (Quantity / Pieces / Sq. Ft / Size — No Price Shown) -->
   <div class="overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head">
@@ -707,9 +733,9 @@
     </div>
   </div>
 
-  <!-- Admin Quotation Editor Modal (Enter / Edit Prices & Generate Quotation) -->
+  <!-- Admin Quotation Editor Modal (Tile Size ÷ Sq.Ft → Pieces + Extra Pieces Box + Quotation) -->
   <div class="overlay" id="quotationModal">
-    <div class="modal" style="max-width:680px;">
+    <div class="modal" style="max-width:760px;">
       <div class="modal-head">
         <h3>📝 Prepare &amp; Send Quotation</h3>
         <button class="btn-outline" onclick="closeModal('quotationModal')">✕</button>
@@ -832,13 +858,13 @@
       </div>
 
       <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>📝 Add Price &amp; Quotation</strong> to enter/set prices and send the quotation to the customer, or click <strong>Complete</strong> to move into <strong>Completed Quotations</strong>.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>📝 Quotation</strong> to calculate Sq.Ft ÷ Tile Size, edit pieces/prices, and generate the quotation bill.</p>
         <table>
           <thead>
             <tr>
               <th>Req. ID</th>
               <th>Customer</th>
-              <th>Selected Items</th>
+              <th>Selected Items &amp; Units</th>
               <th>Quotation Total</th>
               <th>Status</th>
               <th>Role Action</th>
@@ -855,7 +881,7 @@
             <tr>
               <th>Req. ID</th>
               <th>Customer</th>
-              <th>Selected Items</th>
+              <th>Selected Items &amp; Units</th>
               <th>Quotation Total</th>
               <th>Completed At</th>
               <th>Action</th>
@@ -1520,6 +1546,48 @@
       renderProducts();
     }
 
+    /* === UNIT HELPER FUNCTIONS (QUANTITY / PIECES / SQ. FT / SIZE) === */
+    function parseTileDimensionText(text) {
+      if (!text) return null;
+      const match = String(text).match(/(\d+(?:\.\d+)?)\s*[xX*\/]\s*(\d+(?:\.\d+)?)/);
+      if (!match) return null;
+      const a = parseFloat(match[1]);
+      const b = parseFloat(match[2]);
+      if (a > 0 && b > 0) {
+        return { a, b, area: a * b, label: `${a}/${b}` };
+      }
+      return null;
+    }
+
+    function getCartItemUnits(item) {
+      const mode = item.unitMode || 'qty';
+      const qty = Math.max(1, Number(item.qty) || 1);
+      const pieces = Math.max(0, Number(item.pieces) || 0);
+      const sqft = Math.max(0, Number(item.sqft) || 0);
+      const lengthVal = String(item.length || '').trim();
+      const widthVal = String(item.width || '').trim();
+
+      if (mode === 'pieces') {
+        const effectiveQty = pieces > 0 ? pieces : qty;
+        return { mode, label: `Pieces: ${pieces || qty} pcs`, effectiveQty, qty, pieces, sqft, lengthVal, widthVal };
+      }
+      if (mode === 'sqft') {
+        const dim = parseTileDimensionText(item.name);
+        const calcPcs = dim && dim.area > 0 && sqft > 0 ? Math.ceil(sqft / dim.area) : 0;
+        const effectiveQty = calcPcs > 0 ? calcPcs : (qty || 1);
+        const extraNote = calcPcs > 0 ? ` (~${calcPcs} pcs @ ${dim.label})` : '';
+        return { mode, label: `Sq. Ft: ${sqft} sq.ft${extraNote}`, effectiveQty, qty, pieces: calcPcs || pieces, sqft, lengthVal, widthVal };
+      }
+      if (mode === 'size') {
+        const a = parseFloat(lengthVal);
+        const b = parseFloat(widthVal);
+        const calcArea = (!isNaN(a) && !isNaN(b) && a > 0 && b > 0) ? (a * b) : 0;
+        const sizeSummary = `Size — L: ${lengthVal || '-'} | W: ${widthVal || '-'}` + (calcArea > 0 ? ` (${calcArea} sq.ft)` : '');
+        return { mode, label: sizeSummary, effectiveQty: qty, qty, pieces, sqft: calcArea || sqft, lengthVal, widthVal };
+      }
+      return { mode: 'qty', label: `Quantity: ${qty}`, effectiveQty: qty, qty, pieces, sqft, lengthVal, widthVal };
+    }
+
     function addToCart(id, photoIdx = null) {
       const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
@@ -1530,17 +1598,23 @@
 
       const existing = cart.find(i => i.key === itemKey);
       if (existing) {
-        existing.qty++;
+        existing.qty = (Number(existing.qty) || 1) + 1;
+        if (existing.unitMode === 'pieces') existing.pieces = (Number(existing.pieces) || 0) + 1;
       } else {
         cart.push({
           key: itemKey,
           id: p.id,
           name: displayName,
+          unitMode: 'qty',
+          qty: 1,
+          pieces: 1,
+          sqft: 100,
+          length: '',
+          width: '',
           refPrice: offer,
           refCompanyPrice: company,
           price: 0,
-          companyPrice: 0,
-          qty: 1
+          companyPrice: 0
         });
       }
       updateCartCount();
@@ -1553,41 +1627,105 @@
     }
 
     function updateCartCount() {
-      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + (Number(i.qty) || 1), 0);
     }
 
-    /* === CUSTOMER SELECTION MODAL (NO PRICE SHOWN) === */
+    /* === CUSTOMER SELECTION MODAL (QUANTITY / PIECES / SQ. FT / SIZE — NO PRICE SHOWN) === */
     function openCart() {
       const box = document.getElementById('cartItems');
       if (!cart.length) {
         box.innerHTML = '<p style="color:#64748b;">No items selected yet. Please select catalog items first.</p>';
         document.getElementById('cartSummary').textContent = '';
       } else {
-        const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-        box.innerHTML = cart.map(item => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9;">
-            <div>
-              <strong>${item.name}</strong><br/>
-              <small style="color:var(--muted);">Selected Qty: ${item.qty} • Price on Quotation</small>
+        box.innerHTML = cart.map(item => {
+          const mode = item.unitMode || 'qty';
+          let dynamicFieldsHtml = '';
+
+          if (mode === 'qty') {
+            dynamicFieldsHtml = `
+              <label>Quantity
+                <input type="number" min="1" value="${item.qty || 1}" oninput="updateCartItemField('${item.key}', 'qty', this.value)" />
+              </label>
+            `;
+          } else if (mode === 'pieces') {
+            dynamicFieldsHtml = `
+              <label>Pieces Count
+                <input type="number" min="1" placeholder="Enter pieces" value="${item.pieces || 1}" oninput="updateCartItemField('${item.key}', 'pieces', this.value)" />
+              </label>
+            `;
+          } else if (mode === 'sqft') {
+            dynamicFieldsHtml = `
+              <label>Square Feet (Sq. Ft)
+                <input type="number" min="1" step="any" placeholder="Enter Sq. Ft" value="${item.sqft || 100}" oninput="updateCartItemField('${item.key}', 'sqft', this.value)" />
+              </label>
+            `;
+          } else if (mode === 'size') {
+            dynamicFieldsHtml = `
+              <label>Length (நீளம்)
+                <input type="text" placeholder="e.g. 12 ft / 360 cm" value="${String(item.length || '').replace(/"/g, '&quot;')}" oninput="updateCartItemField('${item.key}', 'length', this.value)" />
+              </label>
+              <label>Width (அகலம்)
+                <input type="text" placeholder="e.g. 10 ft / 300 cm" value="${String(item.width || '').replace(/"/g, '&quot;')}" oninput="updateCartItemField('${item.key}', 'width', this.value)" />
+              </label>
+            `;
+          }
+
+          const unitSummary = getCartItemUnits(item).label;
+
+          return `
+            <div class="cart-item-card">
+              <div class="cart-item-top">
+                <div>
+                  <strong>${item.name}</strong><br/>
+                  <small style="color:#0f4c81; font-weight:600;">${unitSummary} • Price on Quotation</small>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <select style="width:auto; padding:6px 10px;" onchange="updateCartItemField('${item.key}', 'unitMode', this.value)">
+                    <option value="qty" ${mode === 'qty' ? 'selected' : ''}>Quantity</option>
+                    <option value="pieces" ${mode === 'pieces' ? 'selected' : ''}>Pieces</option>
+                    <option value="sqft" ${mode === 'sqft' ? 'selected' : ''}>Sq. Ft</option>
+                    <option value="size" ${mode === 'size' ? 'selected' : ''}>Size (Length &amp; Width)</option>
+                  </select>
+                  <button class="btn-danger" style="padding:6px 10px;" onclick="removeCartItem('${item.key}')">✕</button>
+                </div>
+              </div>
+              <div class="cart-unit-controls">${dynamicFieldsHtml}</div>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button class="btn-outline" onclick="changeQty('${item.key}', -1)">-</button>
-              <span>${item.qty}</span>
-              <button class="btn-outline" onclick="changeQty('${item.key}', 1)">+</button>
-            </div>
-          </div>
-        `).join('');
-        document.getElementById('cartSummary').innerHTML = `Total Selected Items: ${cart.length} line(s) / ${totalQty} Qty • <span style="color:#64748b; font-weight:600;">Quotation will be sent after review</span>`;
+          `;
+        }).join('');
+
+        document.getElementById('cartSummary').innerHTML =
+          `Total Selected Items: ${cart.length} item(s) • <span style="color:#64748b; font-weight:600;">Quotation will be sent after review</span>`;
       }
       document.getElementById('orderReceipt').style.display = 'none';
       document.getElementById('cartModal').classList.add('open');
     }
 
-    function changeQty(key, delta) {
+    function updateCartItemField(key, field, val) {
       const item = cart.find(i => i.key === key);
       if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
+      if (field === 'unitMode') {
+        item.unitMode = val;
+        openCart();
+        return;
+      }
+      if (field === 'qty') {
+        item.qty = Math.max(1, Number(val) || 1);
+      } else if (field === 'pieces') {
+        item.pieces = Math.max(0, Number(val) || 0);
+        if (item.pieces > 0) item.qty = item.pieces;
+      } else if (field === 'sqft') {
+        item.sqft = Math.max(0, Number(val) || 0);
+      } else if (field === 'length') {
+        item.length = val;
+      } else if (field === 'width') {
+        item.width = val;
+      }
+      updateCartCount();
+    }
+
+    function removeCartItem(key) {
+      cart = cart.filter(i => i.key !== key);
       updateCartCount();
       openCart();
     }
@@ -1615,7 +1753,7 @@
 
     function composeCustomerSelectionWhatsApp(customerName, customerPhone, customerAddress, itemsList, reqId = '') {
       const itemLines = (itemsList || [])
-        .map(i => `• ${i.name} — Qty: ${i.qty}`)
+        .map(i => `• ${i.name} — ${i.unitDetail || `Qty: ${i.qty}`}`)
         .join('\n');
 
       return [
@@ -1636,7 +1774,11 @@
       const phone = document.getElementById('custPhone').value.trim();
       const address = document.getElementById('custAddress').value.trim();
       const waNum = String(state.settings.whatsapp || '94763339607').replace(/\D/g, '');
-      const msg = composeCustomerSelectionWhatsApp(name, phone, address, cart);
+      const preparedItems = cart.map(c => {
+        const u = getCartItemUnits(c);
+        return { ...c, unitDetail: u.label };
+      });
+      const msg = composeCustomerSelectionWhatsApp(name, phone, address, preparedItems);
       window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1648,14 +1790,26 @@
       const address = document.getElementById('custAddress').value.trim();
       if (!name || !phone) return showToast('Please enter your name and phone number!');
 
-      const items = cart.map(c => ({
-        name: c.name,
-        qty: c.qty,
-        refPrice: Number(c.refPrice) || 0,
-        refCompanyPrice: Number(c.refCompanyPrice) || Number(c.refPrice) || 0,
-        price: 0,
-        companyPrice: 0
-      }));
+      const items = cart.map(c => {
+        const u = getCartItemUnits(c);
+        const dim = parseTileDimensionText(c.name);
+        return {
+          name: c.name,
+          qty: u.effectiveQty || 1,
+          unitMode: u.mode,
+          unitDetail: u.label,
+          pieces: u.pieces || u.effectiveQty || 1,
+          sqft: u.sqft || 0,
+          length: u.lengthVal || '',
+          width: u.widthVal || '',
+          tileSizePreset: dim ? `${dim.a}x${dim.b}` : '2x4',
+          customTileSize: '',
+          refPrice: Number(c.refPrice) || 0,
+          refCompanyPrice: Number(c.refCompanyPrice) || Number(c.refPrice) || 0,
+          price: 0,
+          companyPrice: 0
+        };
+      });
 
       const order = {
         id: 'REQ-' + Math.floor(100000 + Math.random() * 900000),
@@ -1700,15 +1854,72 @@
       rec.innerHTML = `
         <strong>✅ Selection Submitted for Quotation!</strong><br/>
         Request ID: <strong>${order.id}</strong><br/>
-        <small style="color:#334155;">We received your selected items (${items.map(i => `${i.name} ×${i.qty}`).join(', ')}). Your quotation with prices will be sent shortly.</small><br/>
+        <small style="color:#334155;">We received your selected items (${items.map(i => `${i.name} [${i.unitDetail}]`).join(', ')}). Your quotation with prices will be sent shortly.</small><br/>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
           <a class="btn btn-wa" href="https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}" target="_blank">📲 Send Selection on WhatsApp</a>
         </div>
       `;
-      showToast('✅ Selection submitted! Quotation will be prepared by Admin.');
+      showToast('✅ Selection submitted! Quotation will be prepared by RK Admin.');
     }
 
-    /* === ADMIN QUOTATION CREATION (PRICE ADDED AFTER CUSTOMER SELECTION) === */
+    /* === ADMIN QUOTATION CREATION (SQ. FT ÷ TILE SIZE → PIECES + EXTRA PIECES BOX + QUOTATION) === */
+    function getQuotationPieceAreaFromRow(idx) {
+      const preset = document.getElementById(`qTileSize_${idx}`)?.value || '2x4';
+      const customWrap = document.getElementById(`qCustomSizeWrap_${idx}`);
+      if (customWrap) customWrap.style.display = preset === 'custom' ? 'block' : 'none';
+
+      let raw = preset;
+      if (preset === 'custom') {
+        raw = document.getElementById(`qCustomSize_${idx}`)?.value || '2/4';
+      }
+      const parts = String(raw).split(/[\/xX*]/).map(n => parseFloat(n.trim())).filter(n => !isNaN(n) && n > 0);
+      if (parts.length >= 2) return { area: parts[0] * parts[1], label: `${parts[0]}/${parts[1]}` };
+      if (parts.length === 1) return { area: parts[0], label: `${parts[0]}` };
+      return { area: 8, label: '2/4' };
+    }
+
+    function recalcQuotationFromSqft(idx) {
+      const sqft = parseFloat(document.getElementById(`qSqft_${idx}`)?.value) || 0;
+      const { area } = getQuotationPieceAreaFromRow(idx);
+      const exactPcs = area > 0 ? sqft / area : 0;
+      const finalPcs = sqft > 0 ? Math.max(1, Math.ceil(exactPcs)) : 1;
+      const pcsInput = document.getElementById(`qPieces_${idx}`);
+      if (pcsInput) pcsInput.value = finalPcs;
+
+      const infoEl = document.getElementById(`qCalcNote_${idx}`);
+      if (infoEl) {
+        infoEl.textContent = sqft > 0
+          ? `${sqft} ÷ ${area} = ${exactPcs.toFixed(2)} → ${finalPcs} pcs`
+          : `1 pc area: ${area} sq.ft`;
+      }
+      recalcQuotationRowTotal(idx);
+    }
+
+    function recalcQuotationFromPieces(idx) {
+      const pcs = Math.max(0, parseFloat(document.getElementById(`qPieces_${idx}`)?.value) || 0);
+      const { area } = getQuotationPieceAreaFromRow(idx);
+      const sqftInput = document.getElementById(`qSqft_${idx}`);
+      if (sqftInput && sqftInput.value !== '' && area > 0) {
+        const computedSqft = pcs * area;
+        sqftInput.value = Number(computedSqft.toFixed(2));
+      }
+      const infoEl = document.getElementById(`qCalcNote_${idx}`);
+      if (infoEl) {
+        infoEl.textContent = `Pieces: ${pcs} pcs (1 pc = ${area} sq.ft)`;
+      }
+      recalcQuotationRowTotal(idx);
+    }
+
+    function recalcQuotationRowTotal(idx) {
+      const cur = state.settings.currency || 'Rs.';
+      const pcs = parseFloat(document.getElementById(`qPieces_${idx}`)?.value) || 0;
+      const rate = parseFloat(document.getElementById(`qPrice_${idx}`)?.value) || 0;
+      const lineTotal = pcs * rate;
+      const lineEl = document.getElementById(`qLineTotal_${idx}`);
+      if (lineEl) lineEl.textContent = `${cur} ${lineTotal.toLocaleString()}`;
+      recalcQuotationTotals();
+    }
+
     function openQuotationEditor(orderId, fromCompleted = false) {
       const source = fromCompleted ? state.completedOrders : state.orders;
       const order = source.find(o => o.id === orderId) || [...state.orders, ...state.completedOrders].find(o => o.id === orderId);
@@ -1718,20 +1929,40 @@
       const rowsHtml = (order.items || []).map((item, idx) => {
         const currentPrice = Number(item.price) > 0 ? Number(item.price) : (Number(item.refPrice) || 0);
         const currentMrp = Number(item.companyPrice) > 0 ? Number(item.companyPrice) : (Number(item.refCompanyPrice) || currentPrice);
+        const currentPieces = Number(item.pieces) > 0 ? Number(item.pieces) : (Number(item.qty) || 1);
+        const currentSqft = Number(item.sqft) > 0 ? Number(item.sqft) : '';
+        const dim = parseTileDimensionText(item.name);
+        const defaultPreset = item.tileSizePreset || (dim ? `${dim.a}x${dim.b}` : '2x4');
+        const customVal = item.customTileSize || '2/3';
+
         return `
           <tr>
             <td>
               <strong>${item.name}</strong><br/>
-              <small>Qty: ${item.qty}</small>
+              <small style="color:#0f4c81; font-weight:600;">Customer: ${item.unitDetail || `Qty: ${item.qty}`}</small>
             </td>
             <td>
-              <input type="number" id="qPrice_${idx}" value="${currentPrice}" min="0" step="any" placeholder="Quotation Price" oninput="recalcQuotationPreview(${idx}, ${item.qty})" />
+              <select id="qTileSize_${idx}" onchange="recalcQuotationFromSqft(${idx})" style="margin-bottom:4px;">
+                <option value="2x2" ${defaultPreset === '2x2' ? 'selected' : ''}>2/2 (4 sq.ft)</option>
+                <option value="2x4" ${defaultPreset === '2x4' ? 'selected' : ''}>2/4 (8 sq.ft)</option>
+                <option value="1x2" ${defaultPreset === '1x2' ? 'selected' : ''}>1/2 (2 sq.ft)</option>
+                <option value="custom" ${defaultPreset === 'custom' ? 'selected' : ''}>Custom (A/B)</option>
+              </select>
+              <div id="qCustomSizeWrap_${idx}" style="display:${defaultPreset === 'custom' ? 'block' : 'none'}; margin-bottom:4px;">
+                <input type="text" id="qCustomSize_${idx}" value="${customVal}" placeholder="e.g. 2/3" oninput="recalcQuotationFromSqft(${idx})" />
+              </div>
+              <input type="number" id="qSqft_${idx}" value="${currentSqft}" min="0" step="any" placeholder="Sq. Ft (optional)" oninput="recalcQuotationFromSqft(${idx})" />
+              <small id="qCalcNote_${idx}" style="display:block; color:var(--muted); margin-top:2px;"></small>
             </td>
             <td>
-              <input type="number" id="qMrp_${idx}" value="${currentMrp}" min="0" step="any" placeholder="MRP (Optional)" oninput="recalcQuotationPreview(${idx}, ${item.qty})" />
+              <input type="number" id="qPieces_${idx}" value="${currentPieces}" min="0" step="any" placeholder="Pieces" oninput="recalcQuotationFromPieces(${idx})" />
+            </td>
+            <td>
+              <input type="number" id="qPrice_${idx}" value="${currentPrice}" min="0" step="any" placeholder="Rate (${cur})" oninput="recalcQuotationRowTotal(${idx})" />
+              <input type="number" id="qMrp_${idx}" value="${currentMrp}" min="0" step="any" placeholder="MRP (${cur})" oninput="recalcQuotationTotals()" style="margin-top:4px;" />
             </td>
             <td style="text-align:right; font-weight:700; color:#0f4c81;" id="qLineTotal_${idx}">
-              ${cur} ${(currentPrice * (Number(item.qty) || 1)).toLocaleString()}
+              ${cur} ${(currentPieces * currentPrice).toLocaleString()}
             </td>
           </tr>
         `;
@@ -1745,9 +1976,10 @@
         <table>
           <thead>
             <tr>
-              <th>Selected Item</th>
-              <th>Quotation Price (${cur})</th>
-              <th>MRP (${cur})</th>
+              <th>Item &amp; Customer Selection</th>
+              <th>Tile Size &amp; Sq. Ft</th>
+              <th>Extra / Final Pieces Box</th>
+              <th>Price &amp; MRP (${cur})</th>
               <th style="text-align:right;">Line Total</th>
             </tr>
           </thead>
@@ -1760,29 +1992,26 @@
         </div>
       `;
 
-      recalcQuotationTotals(order);
+      (order.items || []).forEach((_, idx) => {
+        const sqftVal = parseFloat(document.getElementById(`qSqft_${idx}`)?.value) || 0;
+        if (sqftVal > 0) recalcQuotationFromSqft(idx);
+        else recalcQuotationFromPieces(idx);
+      });
+      recalcQuotationTotals();
       document.getElementById('quotationModal').classList.add('open');
     }
 
-    function recalcQuotationPreview(idx, qty) {
-      const cur = state.settings.currency || 'Rs.';
-      const pVal = Number(document.getElementById(`qPrice_${idx}`)?.value) || 0;
-      const lineEl = document.getElementById(`qLineTotal_${idx}`);
-      if (lineEl) lineEl.textContent = `${cur} ${(pVal * (Number(qty) || 1)).toLocaleString()}`;
-      recalcQuotationTotals();
-    }
-
-    function recalcQuotationTotals(orderObj = null) {
+    function recalcQuotationTotals() {
       const cur = state.settings.currency || 'Rs.';
       let total = 0;
       let subtotal = 0;
       let i = 0;
       while (document.getElementById(`qPrice_${i}`)) {
-        const qty = orderObj && orderObj.items[i] ? (Number(orderObj.items[i].qty) || 1) : 1;
-        const pVal = Number(document.getElementById(`qPrice_${i}`).value) || 0;
-        const mVal = Number(document.getElementById(`qMrp_${i}`)?.value) || pVal;
-        total += pVal * qty;
-        subtotal += Math.max(mVal, pVal) * qty;
+        const pcs = parseFloat(document.getElementById(`qPieces_${i}`)?.value) || 0;
+        const pVal = parseFloat(document.getElementById(`qPrice_${i}`)?.value) || 0;
+        const mVal = parseFloat(document.getElementById(`qMrp_${i}`)?.value) || pVal;
+        total += pcs * pVal;
+        subtotal += pcs * Math.max(mVal, pVal);
         i++;
       }
       const savings = Math.max(0, subtotal - total);
@@ -1802,15 +2031,24 @@
       let savings = 0;
 
       order.items = (order.items || []).map((item, idx) => {
-        const qty = Number(item.qty) || 1;
-        const price = Number(document.getElementById(`qPrice_${idx}`)?.value) || 0;
-        const companyPrice = Number(document.getElementById(`qMrp_${idx}`)?.value) || price;
-        subtotal += Math.max(companyPrice, price) * qty;
-        total += price * qty;
-        savings += Math.max(0, (companyPrice - price) * qty);
+        const pcs = Math.max(1, parseFloat(document.getElementById(`qPieces_${idx}`)?.value) || Number(item.qty) || 1);
+        const sqft = parseFloat(document.getElementById(`qSqft_${idx}`)?.value) || 0;
+        const tileSizePreset = document.getElementById(`qTileSize_${idx}`)?.value || '2x4';
+        const customTileSize = document.getElementById(`qCustomSize_${idx}`)?.value || '';
+        const price = parseFloat(document.getElementById(`qPrice_${idx}`)?.value) || 0;
+        const companyPrice = parseFloat(document.getElementById(`qMrp_${idx}`)?.value) || price;
+
+        subtotal += pcs * Math.max(companyPrice, price);
+        total += pcs * price;
+        savings += pcs * Math.max(0, companyPrice - price);
+
         return {
           ...item,
-          qty,
+          qty: pcs,
+          pieces: pcs,
+          sqft,
+          tileSizePreset,
+          customTileSize,
           price,
           companyPrice
         };
@@ -1924,7 +2162,7 @@
       ctx.fillRect(36, y, width - 72, 34);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Item Name & Qty', 50, y + 22);
+      ctx.fillText('Item Name & Pcs', 50, y + 22);
       ctx.textAlign = 'right';
       ctx.fillText('Quotation Amount', width - 50, y + 22);
 
@@ -1938,8 +2176,9 @@
         }
         ctx.textAlign = 'left';
         ctx.fillStyle = '#1e293b';
-        const lineAmt = (Number(item.price) || 0) * (Number(item.qty) || 1);
-        const itemText = wrapCanvasText(ctx, `${item.name}  (×${item.qty})`, width - 220)[0];
+        const pcs = Number(item.qty) || 1;
+        const lineAmt = (Number(item.price) || 0) * pcs;
+        const itemText = wrapCanvasText(ctx, `${item.name}  (${pcs} pcs)`, width - 220)[0];
         ctx.fillText(itemText, 50, lineY + 27);
 
         ctx.textAlign = 'right';
@@ -1985,11 +2224,12 @@
       activeBillPhotoDataUrl = generateBillPhotoDataUrl(order);
 
       const itemsRows = (order.items || []).map(i => {
-        const lineTotal = (Number(i.price) || 0) * (Number(i.qty) || 1);
-        const mrpLine = (Number(i.companyPrice || i.price) || 0) * (Number(i.qty) || 1);
+        const pcs = Number(i.qty) || 1;
+        const lineTotal = (Number(i.price) || 0) * pcs;
+        const mrpLine = (Number(i.companyPrice || i.price) || 0) * pcs;
         return `
           <tr>
-            <td><strong>${i.name}</strong><br/><small>Rate: ${cur} ${Number(i.price || 0).toLocaleString()} × ${i.qty}</small></td>
+            <td><strong>${i.name}</strong><br/><small>Rate: ${cur} ${Number(i.price || 0).toLocaleString()} × ${pcs} pcs${i.sqft ? ` (${i.sqft} sq.ft)` : ''}</small></td>
             <td style="text-align:right;">
               <strong>${cur} ${lineTotal.toLocaleString()}</strong>
               ${mrpLine > lineTotal ? `<br/><small style="color:#15803d;">MRP: ${cur} ${mrpLine.toLocaleString()}</small>` : ''}
@@ -2062,7 +2302,7 @@
     function composeBillWhatsAppMessage(order, billUrl) {
       const cur = state.settings.currency || 'Rs.';
       const itemLines = (order.items || [])
-        .map(i => `• ${i.name} ×${i.qty} = ${cur} ${(Number(i.price || 0) * Number(i.qty || 1)).toLocaleString()}`)
+        .map(i => `• ${i.name} ×${i.qty} pcs = ${cur} ${(Number(i.price || 0) * Number(i.qty || 1)).toLocaleString()}`)
         .join('\n');
 
       return [
@@ -2462,13 +2702,20 @@
       `).join('');
     }
 
+    function formatOrderItemsSummary(items) {
+      return (items || []).map(i => {
+        const detail = i.unitDetail ? ` (${i.unitDetail})` : ` ×${i.qty}`;
+        return `${i.name}${detail}`;
+      }).join(', ');
+    }
+
     function renderAdminOrders() {
       const cur = state.settings.currency || 'Rs.';
       document.getElementById('adminOrderTable').innerHTML = state.orders.length ? state.orders.map(o => `
         <tr>
           <td><strong>${o.id}</strong><br/><small>${o.date}</small></td>
           <td>${o.customer}<br/><small>${o.phone}</small></td>
-          <td>${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
+          <td>${formatOrderItemsSummary(o.items)}</td>
           <td><strong>${Number(o.total || 0) > 0 ? `${cur} ${Number(o.total).toLocaleString()}` : 'Pending Quotation'}</strong></td>
           <td><span class="status-pending">${Number(o.total || 0) > 0 ? 'Quoted' : 'Selection Received'}</span></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2486,7 +2733,7 @@
         <tr>
           <td><strong>${o.id}</strong><br/><small>Requested: ${o.date}</small></td>
           <td>${o.customer}<br/><small>${o.phone}</small></td>
-          <td>${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
+          <td>${formatOrderItemsSummary(o.items)}</td>
           <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
           <td><span class="status-completed">Completed</span><br/><small>${o.completedAt || ''}</small></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
