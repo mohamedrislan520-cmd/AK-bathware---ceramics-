@@ -98,7 +98,7 @@
       align-items: center;
     }
 
-    /* Category 1, 2, 3 Dashboard Boxes */
+    /* 2 Categories Filter Panel on Home */
     .cat-cascade-panel {
       max-width: 1200px;
       margin: 12px auto 0;
@@ -137,7 +137,7 @@
       color: var(--primary);
     }
 
-    /* Brand Directory Quick View (Opened via Brand button or Admin) */
+    /* Brand Directory Quick View */
     .brands-section {
       max-width: 1200px;
       margin: 16px auto 0;
@@ -150,39 +150,34 @@
       padding: 20px;
       box-shadow: var(--shadow);
     }
-    .brands-add-box {
+    .admin-block {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 16px;
-      padding: 14px;
-      margin: 14px 0 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .admin-block-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0a365c;
+      margin-bottom: 10px;
     }
     .brands-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
       margin-top: 12px;
     }
     .brand-directory-card {
-      background: #f8fafc;
+      background: #fff;
       border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-    }
-    .brand-cat-badge {
-      display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-right: 6px;
-      margin-bottom: 6px;
+      gap: 8px;
     }
     .brand-role-badge {
       display: inline-block;
@@ -339,7 +334,7 @@
       margin-top: 4px;
     }
     .photo-slot {
-      background: #f8fafc;
+      background: #fff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
       padding: 10px;
@@ -662,7 +657,7 @@
   <!-- HOME DASHBOARD & BRAND QUICK SWITCHER -->
   <div class="main-mode-bar">
     <button class="btn-outline nav-mode-active" id="navHomeBtn" type="button" onclick="setPageView('home')">🏠 Home</button>
-    <button class="btn-outline" id="navBrandsBtn" type="button" onclick="setPageView('brands')">🏷️ Brands (<span id="brandsCountHeader">0</span>)</button>
+    <button class="btn-outline" id="navBrandsBtn" type="button" onclick="setPageView('brands')">🏷️ Brand (<span id="brandsCountHeader">0</span>)</button>
   </div>
 
   <!-- BRAND DIRECTORY QUICK VIEW (Opened from Brand button) -->
@@ -670,18 +665,18 @@
     <div class="brands-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
-          <h2 style="font-size:21px; color:#0a365c;">🏷️ Brands &amp; Roles</h2>
+          <h2 style="font-size:21px; color:#0a365c;">🏷️ Brands</h2>
           <p style="font-size:13px; color:var(--muted);">
-            Tap any brand to view items on Home, or open <strong>👑 RK Admin → Brands &amp; Roles</strong> to add/edit/delete.
+            Tap any brand to view items on Home, or open <strong>👑 RK Admin</strong> to add/edit/delete.
           </p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" type="button" onclick="openAdminGate()">👑 Manage in RK Admin</button>
+          <button class="btn-primary" type="button" onclick="openAdminGate()">👑 RK Admin</button>
           <button class="btn-outline" type="button" onclick="setPageView('home')">🏠 Home</button>
         </div>
       </div>
 
-      <h4 id="brandsListHeading" style="color:#0a365c; margin:14px 0 6px;">Brands &amp; Roles</h4>
+      <h4 id="brandsListHeading" style="color:#0a365c; margin:14px 0 6px;">Brands</h4>
       <div class="brands-cards-grid" id="brandsCardsGrid"></div>
     </div>
   </section>
@@ -692,7 +687,7 @@
       <div class="hero-box">
         <div>
           <h2 id="heroHeading">AK Bathware and Ceramic — Catalog &amp; Quotation Request</h2>
-          <p id="heroSub">Select Category 1, Category 2, or Category 3 to filter items, tap items to select, and send for quotation.</p>
+          <p id="heroSub">Filter by Category 1, Category 2 or Brand, tap items to select, and send for quotation.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-primary" onclick="openCart()">📋 Send Selected Items</button>
@@ -702,10 +697,10 @@
     </section>
 
     <div class="controls">
-      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search catalog by item title, brand, role or category..." oninput="renderProducts()" />
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search catalog by item name, brand, role or category..." oninput="renderProducts()" />
     </div>
 
-    <!-- CATEGORY 1, CATEGORY 2, CATEGORY 3 SELECT DROPDOWNS -->
+    <!-- 2 CATEGORIES + BRAND SELECT DROPDOWNS -->
     <div class="cat-cascade-panel" id="categoryCascadePanel">
       <div class="cat-select-card highlighted">
         <div class="cat-select-top">
@@ -725,10 +720,10 @@
 
       <div class="cat-select-card">
         <div class="cat-select-top">
-          <span class="cat-select-title" id="homeCat3Label">CATEGORY 3</span>
+          <span class="cat-select-title">BRAND</span>
           <span class="cat-select-hint">Select</span>
         </div>
-        <select id="selectCat3" onchange="onCategory3Change()"></select>
+        <select id="selectBrandHome" onchange="onBrandHomeChange()"></select>
       </div>
     </div>
 
@@ -744,9 +739,8 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = 'ak_bathware_catalog_quotation_v3';
+    const STORAGE_KEY = 'ak_bathware_catalog_quotation_v4';
     const ADMIN_PIN = '1234';
-    const MAIN_CATEGORIES = ['Category 1', 'Category 2', 'Category 3', 'None'];
   </script>
 
   <!-- Customer Photo Open / Lightbox Modal (No Price Shown to Customer) -->
@@ -919,7 +913,7 @@
     </div>
   </div>
 
-  <!-- RK Admin Panel -->
+  <!-- RK Admin Panel: Strictly ordered -> 1. Brand (Name, Role, Detail + Add/Edit) -> 2. Category (2 Categories + Add/Edit/Delete) -> 3. Items -->
   <div class="overlay" id="adminModal">
     <div class="modal" style="max-width:980px;">
       <div class="modal-head">
@@ -928,8 +922,7 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tabProducts', this)">🧱 Items &amp; 3 Categories</button>
-        <button class="tab-btn" onclick="switchTab('tabBrandsAdmin', this)">🏷️ Brands &amp; Roles (<span id="adminBrandsTabCount">0</span>)</button>
+        <button class="tab-btn active" onclick="switchTab('tabItemsSetup', this)">📦 Brand, Category &amp; Items</button>
         <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Selected Requests &amp; Quotation (<span id="activeOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Quotations (<span id="completedOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
@@ -938,127 +931,125 @@
         <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud &amp; Backup</button>
       </div>
 
-      <!-- TAB 1: 3 CATEGORY TITLES + ADD/EDIT ITEMS -->
-      <div id="tabProducts" class="tab-pane active">
-        <div class="brands-add-box" style="margin-top:0; margin-bottom:16px; background:#eff6ff; border-color:#bfdbfe;">
-          <h4 style="margin-bottom:8px; color:#0a365c;">📂 3 Categories Titles (Category 1, Category 2, Category 3)</h4>
+      <!-- MAIN SETUP TAB: 1. BRAND -> 2. CATEGORY (2 ONLY) -> 3. ITEMS -->
+      <div id="tabItemsSetup" class="tab-pane active">
+
+        <!-- 1. FIRST: BRAND BOX (Name, Role, Detail + Add/Edit/Delete list) -->
+        <div class="admin-block" id="adminBrandSection">
+          <div class="admin-block-title" id="brandFormTitle">1. 🏷️ Brand (Name, Role &amp; Detail)</div>
+          <input type="hidden" id="editBrandId" />
           <div class="form-grid">
             <div>
-              <label>Category 1 Custom Title</label>
-              <input type="text" id="adminCat1Title" placeholder="Category 1" />
-            </div>
-            <div>
-              <label>Category 2 Custom Title</label>
-              <input type="text" id="adminCat2Title" placeholder="Category 2" />
-            </div>
-            <div>
-              <label>Category 3 Custom Title</label>
-              <input type="text" id="adminCat3Title" placeholder="Category 3" />
-            </div>
-          </div>
-          <div style="margin-top:10px;">
-            <button type="button" class="btn-primary" onclick="saveCategoryTitlesAdmin()">💾 Save 3 Category Titles</button>
-          </div>
-        </div>
-
-        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Catalog Item (Title, Category 1/2/3, Brand &amp; Photos)</h4>
-        <input type="hidden" id="editProdId" />
-        <div class="form-grid">
-          <div>
-            <label>Item Title</label>
-            <input type="text" id="pName" placeholder="Enter your desired item title" />
-          </div>
-          <div>
-            <label>Category (Category 1 / 2 / 3 / None)</label>
-            <select id="pCat"></select>
-          </div>
-          <div>
-            <label>Brand</label>
-            <input type="text" id="pBrand" placeholder="e.g. Brand One / Rocell" />
-          </div>
-          <div>
-            <label>Role</label>
-            <select id="pRole">
-              <option value="Brand Partner">Brand Partner</option>
-              <option value="Authorized Dealer">Authorized Dealer</option>
-              <option value="Distributor">Distributor</option>
-              <option value="Supplier">Supplier</option>
-            </select>
-          </div>
-          <div>
-            <label>Admin Reference Company Price / MRP (Hidden from Customer)</label>
-            <input type="number" id="pCompanyPrice" placeholder="1450" />
-          </div>
-          <div>
-            <label>Admin Reference Quotation Price (Hidden from Customer)</label>
-            <input type="number" id="pOfferPrice" placeholder="1150" />
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <label>General Catalog Description</label>
-            <input type="text" id="pDesc" placeholder="Brand, role, material, finish (Glossy/Matt), coverage area..." />
-          </div>
-
-          <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
-            <label style="margin-bottom:0; font-size:13px; color:#0a365c;">📸 Catalog Photos, Sizes/Finishes &amp; Photo-wise Descriptions (<span id="photoSlotsCount">1</span> Photos)</label>
-            <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo / Size Option</button>
-          </div>
-          <div class="photo-slots-wrapper" id="dynamicPhotoSlots"></div>
-        </div>
-
-        <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="saveProduct()">💾 Save Item to Cloud</button>
-          <button class="btn-soft" type="button" onclick="addPhotoSlot()">➕ Add Photo</button>
-          <button class="btn-outline" onclick="resetProdForm()">Clear</button>
-        </div>
-
-        <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
-        <table>
-          <thead>
-            <tr>
-              <th>Item Title, Brand &amp; Role</th>
-              <th>Category</th>
-              <th>Ref. Price</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminProdTable"></tbody>
-        </table>
-      </div>
-
-      <!-- TAB 2: BRANDS & ROLES MANAGEMENT IN ADMIN -->
-      <div id="tabBrandsAdmin" class="tab-pane">
-        <div class="brands-add-box" style="margin-top:0;">
-          <h4 style="margin-bottom:10px; color:#0a365c;">➕ Add Brand, Role &amp; Category</h4>
-          <div class="form-grid">
-            <div>
-              <label>Brand Name</label>
-              <input type="text" id="newBrandName" placeholder="e.g. Brand One / Rocell / Lanka Tiles" />
+              <label>Name</label>
+              <input type="text" id="brandNameInput" placeholder="Brand Name" />
             </div>
             <div>
               <label>Role</label>
-              <select id="newBrandRole">
-                <option value="Brand Partner">Brand Partner</option>
-                <option value="Authorized Dealer">Authorized Dealer</option>
-                <option value="Distributor">Distributor</option>
-                <option value="Supplier">Supplier</option>
-              </select>
+              <input type="text" id="brandRoleInput" placeholder="Brand Role (e.g. Dealer / Partner)" />
             </div>
             <div>
-              <label>Category (Category 1 / 2 / 3 / None)</label>
-              <select id="newBrandCategory"></select>
-            </div>
-            <div>
-              <label>Details / Items</label>
-              <input type="text" id="newBrandDesc" placeholder="e.g. Floor tiles, bath sets, fittings..." />
+              <label>Detail</label>
+              <input type="text" id="brandDetailInput" placeholder="Brand Detail" />
             </div>
           </div>
           <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-primary" onclick="addBrandEntry()">➕ Add Brand &amp; Role</button>
+            <button type="button" class="btn-primary" id="saveBrandBtn" onclick="saveBrandEntry()">➕ Add Brand</button>
+            <button type="button" class="btn-outline" onclick="resetBrandForm()">Clear</button>
           </div>
+
+          <div class="brands-cards-grid" id="adminBrandsCardsGrid"></div>
         </div>
 
-        <h4 id="adminBrandsListHeading" style="color:#0a365c; margin-bottom:8px;">Added Brands &amp; Roles</h4>
-        <div class="brands-cards-grid" id="adminBrandsCardsGrid"></div>
+        <!-- 2. SECOND (BELOW BRAND): 2 CATEGORIES (Add / Edit / Delete) -->
+        <div class="admin-block" id="adminCategorySection">
+          <div class="admin-block-title">2. 📂 Category (2 Categories Only — Add, Edit &amp; Delete)</div>
+          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+            <div>
+              <label>Category 1</label>
+              <input type="text" id="catSlot1Input" placeholder="Category 1" oninput="syncCategorySlotsLive()" />
+            </div>
+            <div>
+              <label>Category 2</label>
+              <input type="text" id="catSlot2Input" placeholder="Category 2" oninput="syncCategorySlotsLive()" />
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div>
+              <label>Add / Rename Category</label>
+              <input type="text" id="newCatNameInput" placeholder="Enter category name" />
+            </div>
+            <div>
+              <label>Target Slot (1 or 2)</label>
+              <select id="newCatSlotSelect">
+                <option value="0">Category 1</option>
+                <option value="1">Category 2</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" onclick="addOrEditCategorySlot()">➕ Add / Edit Category</button>
+            </div>
+          </div>
+
+          <div class="brands-cards-grid" id="adminCategoryCardsGrid"></div>
+        </div>
+
+        <!-- 3. THIRD (BELOW CATEGORY): ITEMS (Add / Edit / Delete) -->
+        <div class="admin-block" id="adminItemSection">
+          <div class="admin-block-title" id="formModeTitle">3. 🧱 Items (Add / Edit / Delete)</div>
+          <input type="hidden" id="editProdId" />
+          <div class="form-grid">
+            <div>
+              <label>Item Name</label>
+              <input type="text" id="pName" placeholder="Item Name" />
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="pCat"></select>
+            </div>
+            <div>
+              <label>Brand</label>
+              <select id="pBrand"></select>
+            </div>
+            <div>
+              <label>Admin Reference Company Price / MRP (Hidden from Customer)</label>
+              <input type="number" id="pCompanyPrice" placeholder="1450" />
+            </div>
+            <div>
+              <label>Admin Reference Quotation Price (Hidden from Customer)</label>
+              <input type="number" id="pOfferPrice" placeholder="1150" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label>General Item Description</label>
+              <input type="text" id="pDesc" placeholder="Material, finish, size, notes..." />
+            </div>
+
+            <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
+              <label style="margin-bottom:0; font-size:13px; color:#0a365c;">📸 Item Photos, Sizes/Finishes &amp; Photo-wise Descriptions (<span id="photoSlotsCount">1</span> Photos)</label>
+              <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo</button>
+            </div>
+            <div class="photo-slots-wrapper" id="dynamicPhotoSlots"></div>
+          </div>
+
+          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="saveProduct()">💾 Save Item</button>
+            <button class="btn-soft" type="button" onclick="addPhotoSlot()">➕ Add Photo</button>
+            <button class="btn-outline" onclick="resetProdForm()">Clear</button>
+          </div>
+
+          <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
+          <table>
+            <thead>
+              <tr>
+                <th>Item &amp; Brand</th>
+                <th>Category</th>
+                <th>Ref. Price</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminProdTable"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="tabOrders" class="tab-pane">
@@ -1191,14 +1182,13 @@
         <rect x="225" y="180" width="70" height="70" rx="8" fill="#38bdf8"/>
         <rect x="305" y="180" width="70" height="70" rx="8" fill="#0a365c"/>
         <text x="300" y="300" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#0a365c" text-anchor="middle">AK BATHWARE &amp; CERAMIC</text>
-        <text x="300" y="330" font-family="Arial, sans-serif" font-size="15" fill="#0f4c81" text-anchor="middle">Category 1 / 2 / 3 Catalog</text>
+        <text x="300" y="330" font-family="Arial, sans-serif" font-size="15" fill="#0f4c81" text-anchor="middle">Catalog &amp; Quotation</text>
       </svg>
     `);
 
     const DEFAULT_BRANDS = [
-      { id: 'b1', name: 'Brand One', role: 'Brand Partner', category: 'Category 1', desc: 'Category 1 Brand & Items' },
-      { id: 'b2', name: 'Brand Two', role: 'Authorized Dealer', category: 'Category 2', desc: 'Category 2 Brand & Items' },
-      { id: 'b3', name: 'Brand Three', role: 'Distributor', category: 'Category 3', desc: 'Category 3 Brand & Items' }
+      { id: 'b1', name: 'Brand 1', role: 'Partner', detail: 'Brand 1 Details' },
+      { id: 'b2', name: 'Brand 2', role: 'Dealer', detail: 'Brand 2 Details' }
     ];
 
     const DEFAULT_STATE = {
@@ -1212,28 +1202,25 @@
         hours: '8:30 AM - 7:30 PM',
         pin: ADMIN_PIN
       },
-      categoryTitles: ['Category 1', 'Category 2', 'Category 3'],
-      categories: [...MAIN_CATEGORIES],
+      categories: ['Category 1', 'Category 2'],
       brands: [...DEFAULT_BRANDS],
       products: [
         {
           id: 'p1',
           name: 'Porcelain Marble Finish Floor Tile',
           category: 'Category 1',
-          brand: 'Brand One',
-          role: 'Brand Partner',
+          brand: 'Brand 1',
+          role: 'Partner',
           companyPrice: 1450,
           offerPrice: 1150,
           desc: 'Tap photos or sizes to view size/finish description & select for quotation.',
           images: [
             'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=600&q=75'
+            'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75'
           ],
           variants: [
             { name: '2x2 ft (60x60cm)', desc: 'High-gloss porcelain floor tile, scratch & stain resistant.', companyPrice: 1450, offerPrice: 1150, image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=75' },
-            { name: '2x4 ft (60x120cm)', desc: 'Large format luxury slab tile for living rooms & showrooms.', companyPrice: 3400, offerPrice: 2750, image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75' },
-            { name: 'Complete Bath Set', desc: 'Matching ceramic commode, wash basin & chrome accessories package.', companyPrice: 48500, offerPrice: 39500, image: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=600&q=75' }
+            { name: '2x4 ft (60x120cm)', desc: 'Large format luxury slab tile for living rooms & showrooms.', companyPrice: 3400, offerPrice: 2750, image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75' }
           ]
         }
       ],
@@ -1256,7 +1243,7 @@
     let cart = [];
     let cat1Selected = 'All';
     let cat2Selected = 'All';
-    let cat3Selected = 'All';
+    let brandHomeSelected = 'All';
     let currentPageView = 'home';
     let activePhotoIdx = {};
     let activeBillOrder = null;
@@ -1265,22 +1252,12 @@
     let lightboxState = { prodId: null, images: [], index: 0, variants: [], selectedVariantIdx: -1 };
     let adminPhotoSlots = [];
 
-    function normalizeCategoryToMain(catVal) {
-      if (!catVal) return 'Category 1';
-      if (MAIN_CATEGORIES.includes(catVal)) return catVal;
-      const lower = String(catVal).toLowerCase();
-      if (lower.includes('floor') || lower.includes('1')) return 'Category 1';
-      if (lower.includes('wall') || lower.includes('bath') || lower.includes('2')) return 'Category 2';
-      if (lower.includes('kitchen') || lower.includes('sink') || lower.includes('3')) return 'Category 3';
-      return 'None';
-    }
-
-    function getCategoryTitle(catKey) {
-      const titles = state.categoryTitles || ['Category 1', 'Category 2', 'Category 3'];
-      if (catKey === 'Category 1') return titles[0] || 'Category 1';
-      if (catKey === 'Category 2') return titles[1] || 'Category 2';
-      if (catKey === 'Category 3') return titles[2] || 'Category 3';
-      return 'None';
+    function getTwoCategories() {
+      const cats = Array.isArray(state.categories) ? state.categories : ['Category 1', 'Category 2'];
+      return [
+        cats[0] !== undefined ? String(cats[0]) : 'Category 1',
+        cats[1] !== undefined ? String(cats[1]) : 'Category 2'
+      ];
     }
 
     function loadState() {
@@ -1288,23 +1265,27 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          parsed.categories = [...MAIN_CATEGORIES];
-          parsed.categoryTitles = Array.isArray(parsed.categoryTitles) && parsed.categoryTitles.length === 3
-            ? parsed.categoryTitles.map((t, i) => String(t || '').trim() || `Category ${i + 1}`)
-            : ['Category 1', 'Category 2', 'Category 3'];
+          const rawCats = Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories.slice(0, 2)
+            : ['Category 1', 'Category 2'];
+          while (rawCats.length < 2) {
+            rawCats.push(`Category ${rawCats.length + 1}`);
+          }
+          parsed.categories = rawCats;
           parsed.settings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
-          parsed.brands = Array.isArray(parsed.brands) && parsed.brands.length
+          parsed.brands = Array.isArray(parsed.brands)
             ? parsed.brands.map(b => ({
-                ...b,
-                role: b.role || 'Brand Partner',
-                category: normalizeCategoryToMain(b.category)
+                id: b.id || ('b_' + Math.random().toString(36).slice(2, 7)),
+                name: b.name || '',
+                role: b.role || '',
+                detail: b.detail || b.desc || ''
               }))
             : [...DEFAULT_BRANDS];
           parsed.products = (parsed.products || DEFAULT_STATE.products).map(p => ({
             ...p,
-            category: normalizeCategoryToMain(p.category),
+            category: p.category || rawCats[0] || 'Category 1',
             brand: p.brand || '',
-            role: p.role || 'Brand Partner',
+            role: p.role || '',
             images: Array.isArray(p.images) ? p.images : [],
             variants: Array.isArray(p.variants) ? p.variants : []
           }));
@@ -1346,7 +1327,7 @@
         brandsEl.style.display = 'block';
         homeBtn.classList.remove('nav-mode-active');
         brandsBtn.classList.add('nav-mode-active');
-        renderBrandsSection();
+        renderPublicBrandsGrid();
       } else {
         homeEl.style.display = 'block';
         brandsEl.style.display = 'none';
@@ -1355,218 +1336,334 @@
       }
     }
 
-    function syncAdminCategoryControls() {
-      const t = state.categoryTitles || ['Category 1', 'Category 2', 'Category 3'];
-      const c1Input = document.getElementById('adminCat1Title');
-      const c2Input = document.getElementById('adminCat2Title');
-      const c3Input = document.getElementById('adminCat3Title');
-      if (c1Input) c1Input.value = t[0] || 'Category 1';
-      if (c2Input) c2Input.value = t[1] || 'Category 2';
-      if (c3Input) c3Input.value = t[2] || 'Category 3';
+    /* === 1. BRAND (Name, Role, Detail + Add / Edit / Delete) === */
+    function saveBrandEntry() {
+      const editId = (document.getElementById('editBrandId')?.value || '').trim();
+      const name = (document.getElementById('brandNameInput')?.value || '').trim();
+      const role = (document.getElementById('brandRoleInput')?.value || '').trim();
+      const detail = (document.getElementById('brandDetailInput')?.value || '').trim();
 
-      const optionsHtml = `
-        <option value="Category 1">${t[0] || 'Category 1'}</option>
-        <option value="Category 2">${t[1] || 'Category 2'}</option>
-        <option value="Category 3">${t[2] || 'Category 3'}</option>
-        <option value="None">None</option>
-      `;
+      if (!name) return showToast('Please enter Brand Name!');
 
-      const pCat = document.getElementById('pCat');
-      if (pCat) {
-        const prevVal = pCat.value || 'Category 1';
-        pCat.innerHTML = optionsHtml;
-        pCat.value = ['Category 1', 'Category 2', 'Category 3', 'None'].includes(prevVal) ? prevVal : 'Category 1';
+      if (editId) {
+        const idx = state.brands.findIndex(b => String(b.id) === editId);
+        if (idx > -1) {
+          const oldName = state.brands[idx].name;
+          state.brands[idx] = { id: editId, name, role, detail };
+          state.products.forEach(p => {
+            if (p.brand === oldName) {
+              p.brand = name;
+              p.role = role;
+            }
+          });
+        }
+        showToast(`✅ Brand "${name}" updated!`);
+      } else {
+        state.brands.unshift({
+          id: 'b_' + Date.now(),
+          name,
+          role,
+          detail
+        });
+        showToast(`✅ Brand "${name}" added!`);
       }
 
-      const bCat = document.getElementById('newBrandCategory');
-      if (bCat) {
-        const prevB = bCat.value || 'Category 1';
-        bCat.innerHTML = optionsHtml;
-        bCat.value = ['Category 1', 'Category 2', 'Category 3', 'None'].includes(prevB) ? prevB : 'Category 1';
-      }
-    }
-
-    function saveCategoryTitlesAdmin() {
-      state.categoryTitles = [
-        (document.getElementById('adminCat1Title')?.value || '').trim() || 'Category 1',
-        (document.getElementById('adminCat2Title')?.value || '').trim() || 'Category 2',
-        (document.getElementById('adminCat3Title')?.value || '').trim() || 'Category 3'
-      ];
       saveState();
-      renderAll();
-      showToast('✅ 3 Category titles saved!');
-    }
-
-    function addBrandEntry() {
-      const nameEl = document.getElementById('newBrandName');
-      const roleEl = document.getElementById('newBrandRole');
-      const catEl = document.getElementById('newBrandCategory');
-      const descEl = document.getElementById('newBrandDesc');
-
-      const name = (nameEl?.value || '').trim();
-      const role = roleEl?.value || 'Brand Partner';
-      const category = catEl?.value || 'None';
-      const desc = (descEl?.value || '').trim();
-
-      if (!name) return showToast('Please enter a Brand name!');
-
-      state.brands.unshift({
-        id: 'b_' + Date.now(),
-        name,
-        role,
-        category,
-        desc: desc || `${name} (${role} - ${getCategoryTitle(category)})`
-      });
-      saveState();
-
-      if (nameEl) nameEl.value = '';
-      if (descEl) descEl.value = '';
-      populateCategoryDropdowns();
-      renderBrandsSection();
+      resetBrandForm();
+      syncAdminDropdowns();
+      populateHomeFilters();
+      renderAdminBrandsGrid();
+      renderPublicBrandsGrid();
+      renderProducts();
       updateOrderBadges();
-      showToast(`✅ Brand "${name}" (${role} • ${getCategoryTitle(category)}) added!`);
+    }
+
+    function editBrandEntry(brandId) {
+      const b = state.brands.find(x => String(x.id) === String(brandId));
+      if (!b) return;
+      document.getElementById('editBrandId').value = b.id;
+      document.getElementById('brandNameInput').value = b.name || '';
+      document.getElementById('brandRoleInput').value = b.role || '';
+      document.getElementById('brandDetailInput').value = b.detail || '';
+      document.getElementById('brandFormTitle').textContent = '1. 🏷️ Brand (Editing)';
+      document.getElementById('saveBrandBtn').textContent = '💾 Update Brand';
+      document.getElementById('brandNameInput').focus();
     }
 
     function deleteBrandEntry(brandId) {
       state.brands = state.brands.filter(b => String(b.id) !== String(brandId));
+      if (document.getElementById('editBrandId')?.value === String(brandId)) {
+        resetBrandForm();
+      }
       saveState();
-      populateCategoryDropdowns();
-      renderBrandsSection();
+      syncAdminDropdowns();
+      populateHomeFilters();
+      renderAdminBrandsGrid();
+      renderPublicBrandsGrid();
+      renderProducts();
       updateOrderBadges();
       showToast('🗑️ Brand deleted.');
+    }
+
+    function resetBrandForm() {
+      if (document.getElementById('editBrandId')) document.getElementById('editBrandId').value = '';
+      if (document.getElementById('brandNameInput')) document.getElementById('brandNameInput').value = '';
+      if (document.getElementById('brandRoleInput')) document.getElementById('brandRoleInput').value = '';
+      if (document.getElementById('brandDetailInput')) document.getElementById('brandDetailInput').value = '';
+      if (document.getElementById('brandFormTitle')) document.getElementById('brandFormTitle').textContent = '1. 🏷️ Brand (Name, Role & Detail)';
+      if (document.getElementById('saveBrandBtn')) document.getElementById('saveBrandBtn').textContent = '➕ Add Brand';
+    }
+
+    function renderAdminBrandsGrid() {
+      const grid = document.getElementById('adminBrandsCardsGrid');
+      if (!grid) return;
+      const list = state.brands || [];
+      if (!list.length) {
+        grid.innerHTML = `<p style="color:var(--muted); font-size:13px;">No brands added yet.</p>`;
+        return;
+      }
+      grid.innerHTML = list.map(b => `
+        <div class="brand-directory-card">
+          <div>
+            ${b.role ? `<span class="brand-role-badge">${b.role}</span>` : ''}
+            <div style="font-size:15px; font-weight:800; color:#0a365c;">${b.name}</div>
+            <p style="font-size:12.5px; color:#475569; margin-top:4px;">${b.detail || ''}</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-soft" style="padding:5px 10px; font-size:12px;" onclick="editBrandEntry('${b.id}')">Edit</button>
+            <button type="button" class="btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteBrandEntry('${b.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPublicBrandsGrid() {
+      const grid = document.getElementById('brandsCardsGrid');
+      const heading = document.getElementById('brandsListHeading');
+      if (!grid) return;
+      const list = state.brands || [];
+      if (heading) heading.textContent = `Brands (${list.length})`;
+      if (!list.length) {
+        grid.innerHTML = `<p style="color:var(--muted); font-size:13.5px;">No brands added yet.</p>`;
+        return;
+      }
+      grid.innerHTML = list.map(b => `
+        <div class="brand-directory-card">
+          <div>
+            ${b.role ? `<span class="brand-role-badge">${b.role}</span>` : ''}
+            <div style="font-size:16px; font-weight:800; color:#0a365c;">${b.name}</div>
+            <p style="font-size:12.5px; color:#475569; margin-top:4px;">${b.detail || ''}</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="selectBrandFromHome('${String(b.name).replace(/'/g, "\\'")}')">🧱 View Items</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function selectBrandFromHome(brandName) {
       closeModal('adminModal');
       setPageView('home');
-      const searchEl = document.getElementById('searchInput');
-      if (searchEl) {
-        searchEl.value = brandName;
-        renderProducts();
-      }
+      brandHomeSelected = brandName;
+      populateHomeFilters();
+      renderProducts();
       showToast(`🔍 Showing items for "${brandName}"`);
     }
 
-    function renderBrandsSection() {
-      const list = state.brands || [];
-      const heading = document.getElementById('brandsListHeading');
-      const adminHeading = document.getElementById('adminBrandsListHeading');
-      if (heading) heading.textContent = `Brands & Roles (${list.length})`;
-      if (adminHeading) adminHeading.textContent = `Added Brands & Roles (${list.length})`;
+    /* === 2. CATEGORY (2 CATEGORIES ONLY: Add / Edit / Delete) === */
+    function syncCategoryInputsFromState() {
+      const [c1, c2] = getTwoCategories();
+      const s1 = document.getElementById('catSlot1Input');
+      const s2 = document.getElementById('catSlot2Input');
+      if (s1 && document.activeElement !== s1) s1.value = c1;
+      if (s2 && document.activeElement !== s2) s2.value = c2;
+      renderAdminCategoryCards();
+      syncAdminDropdowns();
+      populateHomeFilters();
+    }
 
-      const cardMarkup = b => `
-        <div class="brand-directory-card">
-          <div>
-            <span class="brand-cat-badge">${getCategoryTitle(b.category)}</span>
-            <span class="brand-role-badge">${b.role || 'Brand Partner'}</span>
-            <div style="font-size:16px; font-weight:800; color:#0a365c;">${b.name}</div>
-            <p style="font-size:12.5px; color:#475569; margin-top:4px;">${b.desc || ''}</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="selectBrandFromHome('${String(b.name).replace(/'/g, "\\'")}')">🧱 View Items</button>
-            <button type="button" class="btn-danger" style="padding:6px 10px; font-size:12px;" onclick="deleteBrandEntry('${b.id}')">Delete</button>
-          </div>
-        </div>
-      `;
+    function syncCategorySlotsLive() {
+      const s1Val = document.getElementById('catSlot1Input')?.value ?? 'Category 1';
+      const s2Val = document.getElementById('catSlot2Input')?.value ?? 'Category 2';
+      const [old1, old2] = getTwoCategories();
+      const next1 = s1Val.trim() || 'Category 1';
+      const next2 = s2Val.trim() || 'Category 2';
 
-      const publicGrid = document.getElementById('brandsCardsGrid');
-      if (publicGrid) {
-        publicGrid.innerHTML = list.length
-          ? list.map(cardMarkup).join('')
-          : `<p style="color:var(--muted); font-size:13.5px;">No brands added yet.</p>`;
-      }
+      state.products.forEach(p => {
+        if (p.category === old1) p.category = next1;
+        else if (p.category === old2) p.category = next2;
+      });
 
-      const adminGrid = document.getElementById('adminBrandsCardsGrid');
-      if (adminGrid) {
-        adminGrid.innerHTML = list.length
-          ? list.map(cardMarkup).join('')
-          : `<p style="color:var(--muted); font-size:13.5px;">No brands added yet. Add one above!</p>`;
+      state.categories = [next1, next2];
+      saveState();
+      renderAdminCategoryCards();
+      syncAdminDropdowns();
+      populateHomeFilters();
+      renderProducts();
+      renderAdminProducts();
+    }
+
+    function addOrEditCategorySlot() {
+      const inputVal = (document.getElementById('newCatNameInput')?.value || '').trim();
+      const slotIdx = Number(document.getElementById('newCatSlotSelect')?.value || 0);
+      const [c1, c2] = getTwoCategories();
+      const oldName = slotIdx === 0 ? c1 : c2;
+      const newName = inputVal || `Category ${slotIdx + 1}`;
+
+      state.products.forEach(p => {
+        if (p.category === oldName) p.category = newName;
+      });
+
+      const updated = [c1, c2];
+      updated[slotIdx] = newName;
+      state.categories = updated;
+
+      if (document.getElementById('newCatNameInput')) document.getElementById('newCatNameInput').value = '';
+      if (document.getElementById('catSlot1Input')) document.getElementById('catSlot1Input').value = updated[0];
+      if (document.getElementById('catSlot2Input')) document.getElementById('catSlot2Input').value = updated[1];
+
+      saveState();
+      renderAdminCategoryCards();
+      syncAdminDropdowns();
+      populateHomeFilters();
+      renderProducts();
+      renderAdminProducts();
+      showToast(`✅ Category ${slotIdx + 1} saved: "${newName}"`);
+    }
+
+    function editCategorySlotByIndex(slotIdx) {
+      const [c1, c2] = getTwoCategories();
+      const currentName = slotIdx === 0 ? c1 : c2;
+      if (document.getElementById('newCatSlotSelect')) document.getElementById('newCatSlotSelect').value = String(slotIdx);
+      if (document.getElementById('newCatNameInput')) {
+        document.getElementById('newCatNameInput').value = currentName;
+        document.getElementById('newCatNameInput').focus();
       }
     }
 
-    /* === CATEGORY 1, CATEGORY 2, CATEGORY 3 CASCADE DROPDOWNS === */
-    function populateCategoryDropdowns() {
-      const sel1 = document.getElementById('selectCat1');
-      const sel2 = document.getElementById('selectCat2');
-      const sel3 = document.getElementById('selectCat3');
-      if (!sel1 || !sel2 || !sel3) return;
+    function deleteCategorySlotByIndex(slotIdx) {
+      const [c1, c2] = getTwoCategories();
+      const defaultName = `Category ${slotIdx + 1}`;
+      const oldName = slotIdx === 0 ? c1 : c2;
+      const fallbackName = slotIdx === 0 ? c2 : c1;
 
-      const t = state.categoryTitles || ['Category 1', 'Category 2', 'Category 3'];
+      state.products.forEach(p => {
+        if (p.category === oldName) p.category = fallbackName;
+      });
+
+      const updated = [c1, c2];
+      updated[slotIdx] = defaultName;
+      state.categories = updated;
+
+      if (document.getElementById('catSlot1Input')) document.getElementById('catSlot1Input').value = updated[0];
+      if (document.getElementById('catSlot2Input')) document.getElementById('catSlot2Input').value = updated[1];
+
+      saveState();
+      renderAdminCategoryCards();
+      syncAdminDropdowns();
+      populateHomeFilters();
+      renderProducts();
+      renderAdminProducts();
+      showToast(`🗑️ Category ${slotIdx + 1} reset to "${defaultName}".`);
+    }
+
+    function renderAdminCategoryCards() {
+      const grid = document.getElementById('adminCategoryCardsGrid');
+      if (!grid) return;
+      const [c1, c2] = getTwoCategories();
+      const slots = [
+        { idx: 0, label: 'Category 1', name: c1 },
+        { idx: 1, label: 'Category 2', name: c2 }
+      ];
+
+      grid.innerHTML = slots.map(s => `
+        <div class="brand-directory-card">
+          <div>
+            <span class="brand-role-badge">${s.label}</span>
+            <div style="font-size:15px; font-weight:800; color:#0a365c;">${s.name}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-soft" style="padding:5px 10px; font-size:12px;" onclick="editCategorySlotByIndex(${s.idx})">Edit</button>
+            <button type="button" class="btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteCategorySlotByIndex(${s.idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function syncAdminDropdowns() {
+      const [c1, c2] = getTwoCategories();
+      const pCat = document.getElementById('pCat');
+      if (pCat) {
+        const prev = pCat.value;
+        pCat.innerHTML = `
+          <option value="${String(c1).replace(/"/g, '&quot;')}">${c1}</option>
+          <option value="${String(c2).replace(/"/g, '&quot;')}">${c2}</option>
+        `;
+        pCat.value = [c1, c2].includes(prev) ? prev : c1;
+      }
+
+      const pBrand = document.getElementById('pBrand');
+      if (pBrand) {
+        const prevB = pBrand.value;
+        const brandNames = (state.brands || []).map(b => b.name).filter(Boolean);
+        pBrand.innerHTML = `<option value="">-- Select Brand --</option>` +
+          brandNames.map(bn => `<option value="${String(bn).replace(/"/g, '&quot;')}">${bn}</option>`).join('');
+        pBrand.value = brandNames.includes(prevB) ? prevB : '';
+      }
+    }
+
+    function populateHomeFilters() {
+      const [c1, c2] = getTwoCategories();
       const l1 = document.getElementById('homeCat1Label');
       const l2 = document.getElementById('homeCat2Label');
-      const l3 = document.getElementById('homeCat3Label');
-      if (l1) l1.textContent = t[0] || 'Category 1';
-      if (l2) l2.textContent = t[1] || 'Category 2';
-      if (l3) l3.textContent = t[2] || 'Category 3';
+      if (l1) l1.textContent = c1 || 'Category 1';
+      if (l2) l2.textContent = c2 || 'Category 2';
+
+      const sel1 = document.getElementById('selectCat1');
+      const sel2 = document.getElementById('selectCat2');
+      const selBrand = document.getElementById('selectBrandHome');
+      if (!sel1 || !sel2 || !selBrand) return;
 
       sel1.innerHTML = `
-        <option value="All">All Categories (1, 2, 3 &amp; None)</option>
-        <option value="Category 1">${t[0] || 'Category 1'}</option>
-        <option value="Category 2">${t[1] || 'Category 2'}</option>
-        <option value="Category 3">${t[2] || 'Category 3'}</option>
-        <option value="None">None</option>
+        <option value="All">All (${c1})</option>
+        <option value="${String(c1).replace(/"/g, '&quot;')}">${c1}</option>
       `;
+      if (cat1Selected !== 'All' && cat1Selected !== c1) cat1Selected = 'All';
       sel1.value = cat1Selected;
 
-      // CATEGORY 2 options: Brands matching Category 1 (or all brands if All)
-      const matchingBrands = (state.brands || []).filter(b =>
-        cat1Selected === 'All' || b.category === cat1Selected || b.category === 'None'
-      );
-      const prodBrands = state.products
-        .filter(p => cat1Selected === 'All' || p.category === cat1Selected)
-        .map(p => p.brand)
-        .filter(Boolean);
-      const brandOptions = Array.from(new Set([...matchingBrands.map(b => b.name), ...prodBrands]));
+      sel2.innerHTML = `
+        <option value="All">All (${c2})</option>
+        <option value="${String(c2).replace(/"/g, '&quot;')}">${c2}</option>
+      `;
+      if (cat2Selected !== 'All' && cat2Selected !== c2) cat2Selected = 'All';
+      sel2.value = cat2Selected;
 
-      sel2.innerHTML = `<option value="All">All Brands (${brandOptions.length})</option>` +
-        brandOptions.map(bn => `<option value="${String(bn).replace(/"/g, '&quot;')}">${bn}</option>`).join('');
-      if (brandOptions.includes(cat2Selected)) sel2.value = cat2Selected;
-      else {
-        cat2Selected = 'All';
-        sel2.value = 'All';
-      }
-
-      // CATEGORY 3 options: Roles & Items matching Category 1 & Category 2
-      const matchingProds = state.products.filter(p => {
-        const matchCat = cat1Selected === 'All' || p.category === cat1Selected;
-        const matchBrand = cat2Selected === 'All' || String(p.brand || '').toLowerCase() === cat2Selected.toLowerCase();
-        return matchCat && matchBrand;
-      });
-      const rolesFromBrands = matchingBrands
-        .filter(b => cat2Selected === 'All' || b.name === cat2Selected)
-        .map(b => b.role)
-        .filter(Boolean);
-      const rolesFromProds = matchingProds.map(p => p.role).filter(Boolean);
-      const roleOptions = Array.from(new Set([...rolesFromBrands, ...rolesFromProds]));
-
-      sel3.innerHTML = `<option value="All">All Items / Roles (${matchingProds.length})</option>` +
-        roleOptions.map(rl => `<option value="${String(rl).replace(/"/g, '&quot;')}">Role: ${rl}</option>`).join('') +
-        matchingProds.map(pr => `<option value="item:${String(pr.id)}">Item: ${pr.name}</option>`).join('');
-      if ([...roleOptions, ...matchingProds.map(pr => `item:${pr.id}`)].includes(cat3Selected)) {
-        sel3.value = cat3Selected;
-      } else {
-        cat3Selected = 'All';
-        sel3.value = 'All';
-      }
+      const brandNames = Array.from(new Set([
+        ...(state.brands || []).map(b => b.name).filter(Boolean),
+        ...state.products.map(p => p.brand).filter(Boolean)
+      ]));
+      selBrand.innerHTML = `<option value="All">All Brands (${brandNames.length})</option>` +
+        brandNames.map(bn => `<option value="${String(bn).replace(/"/g, '&quot;')}">${bn}</option>`).join('');
+      if (brandHomeSelected !== 'All' && !brandNames.includes(brandHomeSelected)) brandHomeSelected = 'All';
+      selBrand.value = brandHomeSelected;
     }
 
     function onCategory1Change() {
       cat1Selected = document.getElementById('selectCat1').value;
-      cat2Selected = 'All';
-      cat3Selected = 'All';
-      populateCategoryDropdowns();
+      if (cat1Selected !== 'All') cat2Selected = 'All';
+      populateHomeFilters();
       renderProducts();
     }
 
     function onCategory2Change() {
       cat2Selected = document.getElementById('selectCat2').value;
-      cat3Selected = 'All';
-      populateCategoryDropdowns();
+      if (cat2Selected !== 'All') cat1Selected = 'All';
+      populateHomeFilters();
       renderProducts();
     }
 
-    function onCategory3Change() {
-      cat3Selected = document.getElementById('selectCat3').value;
+    function onBrandHomeChange() {
+      brandHomeSelected = document.getElementById('selectBrandHome').value;
       renderProducts();
     }
 
@@ -1612,7 +1709,6 @@
         }));
       } else {
         adminPhotoSlots = [
-          { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' },
           { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' },
           { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' }
         ];
@@ -1684,10 +1780,10 @@
             <input type="text" value="${String(slot.img || '').replace(/"/g, '&quot;')}" placeholder="https://..." oninput="updateSlotField(${idx}, 'img', this.value)" />
             <input type="file" accept="image/*" onchange="uploadDynamicSlotPhoto(this, ${idx})" style="margin-top:6px;" />
             <div class="form-grid" style="margin-top:6px; gap:6px;">
-              <input type="text" value="${String(slot.opt || '').replace(/"/g, '&quot;')}" placeholder="Size / Finish ${idx + 1} (e.g. 2x2 Glossy / White)" oninput="updateSlotField(${idx}, 'opt', this.value)" />
+              <input type="text" value="${String(slot.opt || '').replace(/"/g, '&quot;')}" placeholder="Size / Finish ${idx + 1}" oninput="updateSlotField(${idx}, 'opt', this.value)" />
               <input type="number" value="${slot.mrp || ''}" placeholder="Admin Ref. MRP" oninput="updateSlotField(${idx}, 'mrp', this.value)" />
               <input type="number" value="${slot.off || ''}" placeholder="Admin Ref. Price" oninput="updateSlotField(${idx}, 'off', this.value)" />
-              <textarea rows="2" style="grid-column: 1 / -1;" placeholder="Photo ${idx + 1} Description (shown in catalog)..." oninput="updateSlotField(${idx}, 'desc', this.value)">${String(slot.desc || '').replace(/</g, '&lt;')}</textarea>
+              <textarea rows="2" style="grid-column: 1 / -1;" placeholder="Photo ${idx + 1} Description..." oninput="updateSlotField(${idx}, 'desc', this.value)">${String(slot.desc || '').replace(/</g, '&lt;')}</textarea>
             </div>
             <div class="photo-preview-row">
               <img id="dynPrevImg_${idx}" class="photo-thumb-preview" src="${normSrc}" alt="Preview ${idx + 1}" onerror="this.onerror=null; this.src='${FALLBACK_TILE_IMG}';" />
@@ -1721,18 +1817,20 @@
         }
 
         if (!prodRes.error && Array.isArray(prodRes.data) && prodRes.data.length > 0) {
+          const [c1, c2] = getTwoCategories();
           state.products = prodRes.data.map((row, idx) => {
             const imgs = Array.isArray(row.images) ? row.images.map(normalizeImageUrl).filter(Boolean) : [];
             const vars = Array.isArray(row.variants) ? row.variants : [];
             const mergedImgs = [...new Set([...imgs, ...vars.map(v => normalizeImageUrl(v.image)).filter(Boolean)])];
             const offerPrice = Number(row.offer_price || row.price || 0);
             const companyPrice = Number(row.company_price || row.mrp || offerPrice);
+            const catVal = (row.category === c1 || row.category === c2) ? row.category : c1;
             return {
               id: row.id || ('sb_p_' + idx),
               name: row.name || ('Catalog Item ' + (idx + 1)),
-              category: normalizeCategoryToMain(row.category),
+              category: catVal,
               brand: row.brand || '',
-              role: row.role || 'Brand Partner',
+              role: row.role || '',
               companyPrice,
               offerPrice,
               desc: row.description || 'Catalog item from AK Bathware and Ceramic.',
@@ -1810,10 +1908,10 @@
       const waUrl = 'https://wa.me/' + String(s.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.origin + window.location.pathname);
       document.getElementById('topWaLink').href = waUrl;
 
-      syncAdminCategoryControls();
-      populateCategoryDropdowns();
+      syncCategoryInputsFromState();
+      renderAdminBrandsGrid();
+      renderPublicBrandsGrid();
       renderProducts();
-      renderBrandsSection();
       renderReviewProductOptions();
       renderPublicReviews();
       updateOrderBadges();
@@ -1830,24 +1928,18 @@
     /* === CUSTOMER CATALOG VIEW (TOUCH & SCROLL SELECTABLE) === */
     function renderProducts() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const [c1, c2] = getTwoCategories();
       const list = state.products.filter(p => {
         const matchCat1 = cat1Selected === 'All' || p.category === cat1Selected;
-        const matchCat2 = cat2Selected === 'All' || String(p.brand || '').toLowerCase() === cat2Selected.toLowerCase();
-        let matchCat3 = true;
-        if (cat3Selected !== 'All') {
-          if (cat3Selected.startsWith('item:')) {
-            matchCat3 = String(p.id) === cat3Selected.slice(5);
-          } else {
-            matchCat3 = String(p.role || '').toLowerCase() === cat3Selected.toLowerCase();
-          }
-        }
+        const matchCat2 = cat2Selected === 'All' || p.category === cat2Selected;
+        const matchBrand = brandHomeSelected === 'All' || String(p.brand || '').toLowerCase() === brandHomeSelected.toLowerCase();
         const matchSearch = !q
           || p.name.toLowerCase().includes(q)
           || (p.desc || '').toLowerCase().includes(q)
           || (p.brand || '').toLowerCase().includes(q)
           || (p.role || '').toLowerCase().includes(q)
           || (p.category || '').toLowerCase().includes(q);
-        return matchCat1 && matchCat2 && matchCat3 && matchSearch;
+        return matchCat1 && matchCat2 && matchBrand && matchSearch;
       });
 
       const grid = document.getElementById('productGrid');
@@ -1861,7 +1953,7 @@
         const idx = Math.max(0, Math.min(activePhotoIdx[p.id] || 0, imgs.length - 1));
         const currentImg = imgs[idx] || FALLBACK_TILE_IMG;
         const { label, photoDesc } = getPhotoPricing(p, idx);
-        const catDisplay = getCategoryTitle(p.category);
+        const catDisplay = (p.category === c1 || p.category === c2) ? p.category : c1;
         const metaLine = [p.brand ? `Brand: ${p.brand}` : '', p.role ? `Role: ${p.role}` : ''].filter(Boolean).join(' • ');
 
         return `
@@ -2811,7 +2903,6 @@
       setTxt('reviewAdminBadge', state.reviews.length);
       setTxt('reviewCountHeader', state.reviews.length);
       setTxt('brandsCountHeader', (state.brands || []).length);
-      setTxt('adminBrandsTabCount', (state.brands || []).length);
     }
 
     function toggleReviewForm() {
@@ -2942,8 +3033,8 @@
 
     function openAdminPanel() {
       if (!adminPhotoSlots.length) initAdminPhotoSlots();
-      syncAdminCategoryControls();
-      renderBrandsSection();
+      syncCategoryInputsFromState();
+      renderAdminBrandsGrid();
       renderAdminProducts();
       renderAdminOrders();
       renderAdminCompletedOrders();
@@ -2988,12 +3079,15 @@
       });
     }
 
+    /* === 3. ITEMS (Add / Edit / Delete) === */
     async function saveProduct() {
       const id = document.getElementById('editProdId').value;
       const name = document.getElementById('pName').value.trim();
-      const category = document.getElementById('pCat').value || 'Category 1';
+      const [c1] = getTwoCategories();
+      const category = document.getElementById('pCat').value || c1 || 'Category 1';
       const brand = (document.getElementById('pBrand').value || '').trim();
-      const role = document.getElementById('pRole').value || 'Brand Partner';
+      const brandObj = state.brands.find(b => String(b.name).toLowerCase() === brand.toLowerCase());
+      const role = brandObj ? (brandObj.role || '') : '';
       const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
       const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
       const desc = document.getElementById('pDesc').value.trim();
@@ -3021,17 +3115,7 @@
       const finalCompany = companyPrice || (variants[0] && variants[0].companyPrice) || finalOffer;
       const finalDesc = desc || (variants.find(v => v.desc) && variants.find(v => v.desc).desc) || '';
 
-      if (!name) return showToast('Please enter item title!');
-
-      if (brand && !state.brands.some(b => String(b.name).toLowerCase() === brand.toLowerCase())) {
-        state.brands.unshift({
-          id: 'b_' + Date.now(),
-          name: brand,
-          role,
-          category,
-          desc: `${brand} (${role} - ${getCategoryTitle(category)})`
-        });
-      }
+      if (!name) return showToast('Please enter item name!');
 
       const prodObj = {
         id: id || ('p_' + Date.now()),
@@ -3080,24 +3164,24 @@
       renderAll();
       renderAdminProducts();
       renderReports();
-      showToast('✅ Item saved & visible in list!');
+      showToast('✅ Item saved!');
     }
 
     function editProduct(id) {
       const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
+      const [c1, c2] = getTwoCategories();
       document.getElementById('editProdId').value = p.id;
       document.getElementById('pName').value = p.name;
-      document.getElementById('pCat').value = normalizeCategoryToMain(p.category);
+      document.getElementById('pCat').value = (p.category === c1 || p.category === c2) ? p.category : c1;
       document.getElementById('pBrand').value = p.brand || '';
-      document.getElementById('pRole').value = p.role || 'Brand Partner';
       document.getElementById('pCompanyPrice').value = p.companyPrice;
       document.getElementById('pOfferPrice').value = p.offerPrice;
       document.getElementById('pDesc').value = p.desc || '';
 
       const imgs = p.images || [];
       const vars = p.variants || [];
-      const maxLen = Math.max(3, imgs.length, vars.length);
+      const maxLen = Math.max(2, imgs.length, vars.length);
       const slots = [];
       for (let i = 0; i < maxLen; i++) {
         slots.push({
@@ -3109,6 +3193,7 @@
         });
       }
       initAdminPhotoSlots(slots);
+      document.getElementById('pName').focus();
     }
 
     async function deleteProduct(id) {
@@ -3123,12 +3208,13 @@
     }
 
     function resetProdForm() {
-      ['editProdId', 'pName', 'pBrand', 'pCompanyPrice', 'pOfferPrice', 'pDesc'].forEach(id => {
+      const [c1] = getTwoCategories();
+      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
-      document.getElementById('pCat').value = 'Category 1';
-      document.getElementById('pRole').value = 'Brand Partner';
+      if (document.getElementById('pCat')) document.getElementById('pCat').value = c1 || 'Category 1';
+      if (document.getElementById('pBrand')) document.getElementById('pBrand').value = '';
       initAdminPhotoSlots();
     }
 
@@ -3138,9 +3224,9 @@
         <tr>
           <td>
             <strong>${p.name}</strong><br/>
-            <small>${p.brand ? `Brand: ${p.brand}` : ''} ${p.role ? `• Role: ${p.role}` : ''} (${getProductImages(p).length} photos)</small>
+            <small>${p.brand ? `Brand: ${p.brand}` : 'No Brand'} (${getProductImages(p).length} photos)</small>
           </td>
-          <td>${getCategoryTitle(p.category)}</td>
+          <td>${p.category}</td>
           <td><strong>${cur} ${Number(p.offerPrice || 0).toLocaleString()}</strong></td>
           <td>
             <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
@@ -3276,14 +3362,17 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
+          const rawCats = Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories.slice(0, 2)
+            : ['Category 1', 'Category 2'];
+          while (rawCats.length < 2) rawCats.push(`Category ${rawCats.length + 1}`);
+
           state = {
             ...DEFAULT_STATE,
             ...parsed,
-            categoryTitles: Array.isArray(parsed.categoryTitles) && parsed.categoryTitles.length === 3
-              ? parsed.categoryTitles
-              : ['Category 1', 'Category 2', 'Category 3'],
+            categories: rawCats,
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-            brands: Array.isArray(parsed.brands) && parsed.brands.length ? parsed.brands : [...DEFAULT_BRANDS],
+            brands: Array.isArray(parsed.brands) ? parsed.brands : [...DEFAULT_BRANDS],
             orders: parsed.orders || [],
             completedOrders: parsed.completedOrders || [],
             reviews: parsed.reviews || []
