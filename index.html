@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AK Bathware and Ceramic — Online Catalog & admin</title>
+  <title>AK Bathware and Ceramic — Online Catalog & RK Admin</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -526,7 +526,7 @@
 <body>
 
   <div class="topbar">
-    <span id="topAddress">📍 No.100, Dambulla Road, Ibbagamuwa</span>
+    <span id="topAddress">📍 Dambulla Road, Kurunegala</span>
     <div>
       <span id="topHours">🕒 8:30 AM - 7:30 PM</span> |
       <a href="#" id="topWaLink" target="_blank">💬 WhatsApp Link Share</a>
@@ -543,7 +543,7 @@
         <a href="#customerReviewsSection" class="btn btn-soft">⭐ Reviews (<span id="reviewCountHeader">0</span>)</a>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Customer Link (Share)</button>
         <button class="btn-soft" onclick="openCart()">📋 Selected Items (<span id="cartCount">0</span>)</button>
-        <button class="btn-outline" onclick="openAdminGate()">👑 MTM Rislan</button>
+        <button class="btn-outline" onclick="openAdminGate()">👑 RK Admin</button>
       </div>
     </div>
   </header>
@@ -576,7 +576,7 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = 'ak_bathware_catalog_quotation_v1';
+    const STORAGE_KEY = 'ak_bathware_catalog_quotation_v2';
     const ADMIN_PIN = '1234';
     const DEFAULT_CATEGORIES = ['Floor Tiles', 'Wall Tiles', 'Bathroom Sets', 'Bath Accessories', 'Kitchen Sinks & Faucets'];
   </script>
@@ -664,7 +664,7 @@
 
   <footer>
     <div>
-      <strong id="footerShopName">AK Bathware and Ceramic</strong> — <span id="footerAddress">No.100, Dambulla Road, Ibbagamuwa</span><br />
+      <strong id="footerShopName">AK Bathware and Ceramic</strong> — <span id="footerAddress">Dambulla Road, Kurunegala</span><br />
       📞 <span id="footerPhone">0763339607</span>
     </div>
     <div>
@@ -735,14 +735,14 @@
     </div>
   </div>
 
-  <!-- MTM Rislan PIN Gate -->
+  <!-- RK Admin PIN Gate -->
   <div class="overlay" id="pinModal">
     <div class="modal" style="max-width:400px;">
       <div class="modal-head">
-        <h3>👑 MTM Rislan Login</h3>
+        <h3>👑 RK Admin Login</h3>
         <button class="btn-outline" onclick="closeModal('pinModal')">✕</button>
       </div>
-      <label>MTM Rislan PIN / Password</label>
+      <label>RK Admin PIN / Password</label>
       <input type="password" id="pinInput" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyPin()" />
       <div style="margin-top:12px; display:flex; gap:8px;">
         <button class="btn-primary" onclick="verifyPin()">Login</button>
@@ -751,11 +751,11 @@
     </div>
   </div>
 
-  <!-- MTM Rislan Admin Panel -->
+  <!-- RK Admin Panel -->
   <div class="overlay" id="adminModal">
     <div class="modal" style="max-width:960px;">
       <div class="modal-head">
-        <h3>👑 MTM Rislan — AK Bathware and Ceramic</h3>
+        <h3>👑 RK Admin — AK Bathware and Ceramic</h3>
         <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
       </div>
 
@@ -922,7 +922,7 @@
             <input type="text" id="setHours" />
           </div>
           <div>
-            <label>New MTM Rislan Password / PIN</label>
+            <label>New RK Admin Password / PIN</label>
             <input type="password" id="setNewPin" placeholder="Enter new PIN to change" />
           </div>
         </div>
@@ -969,7 +969,7 @@
       settings: {
         shopName: 'AK Bathware and Ceramic',
         tagline: 'Floor Tiles, Wall Tiles, Bathroom Sets & Bath Accessories Catalog',
-        address: 'No.100, Dambulla Road, Ibbagamuwa',
+        address: 'Dambulla Road, Kurunegala',
         phone: '0763339607',
         whatsapp: '94763339607',
         currency: 'Rs.',
@@ -1032,6 +1032,9 @@
           parsed.settings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
           if (parsed.settings.phone === '0707333001') parsed.settings.phone = '0763339607';
           if (parsed.settings.whatsapp === '94707333001') parsed.settings.whatsapp = '94763339607';
+          if (parsed.settings.address === 'No.100, Dambulla Road, Ibbagamuwa' || parsed.settings.address === 'No.100,Dambulla Road,Ibbagamuwa') {
+            parsed.settings.address = 'Dambulla Road, Kurunegala';
+          }
           parsed.products = (parsed.products || DEFAULT_STATE.products).map(p => ({
             ...p,
             images: Array.isArray(p.images) ? p.images : [],
@@ -1289,7 +1292,7 @@
 
     function renderAll() {
       const s = state.settings;
-      document.title = s.shopName + ' — Online Catalog & MTM Rislan';
+      document.title = s.shopName + ' — Online Catalog & RK Admin';
       document.getElementById('shopTitle').textContent = s.shopName;
       document.getElementById('shopTagline').textContent = s.tagline;
       document.getElementById('topAddress').textContent = '📍 ' + s.address;
