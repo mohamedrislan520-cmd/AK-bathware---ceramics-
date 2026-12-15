@@ -79,6 +79,83 @@
     .btn-soft { background: var(--primary-light); color: var(--primary); }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-success { background: #dcfce7; color: #166534; }
+    .nav-mode-active {
+      background: var(--primary) !important;
+      color: #fff !important;
+      border-color: var(--primary) !important;
+    }
+
+    /* Brands Section Styling */
+    .brands-section {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+    .brands-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .brands-cat-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .brand-cat-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .brand-cat-pill.active {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+    .brands-add-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 14px 0 18px;
+    }
+    .brands-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .brand-directory-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-cat-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .brand-cat-badge.none-badge {
+      background: #e2e8f0;
+      color: #334155;
+    }
 
     .hero { max-width: 1200px; margin: 18px auto; padding: 0 16px; }
     .hero-box {
@@ -199,7 +276,6 @@
     }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Cart Unit Selector & Dynamic Boxes */
     .cart-item-card {
       padding: 10px;
       border: 1px solid #e2e8f0;
@@ -225,7 +301,6 @@
       font-size: 11.5px;
     }
 
-    /* Dynamic Photo Slots in Admin */
     .photo-slots-wrapper {
       grid-column: 1 / -1;
       display: grid;
@@ -566,6 +641,8 @@
         <p id="shopTagline">Floor Tiles, Wall Tiles, Bathroom Sets &amp; Bath Accessories Catalog</p>
       </div>
       <div class="nav-actions">
+        <button class="btn-outline nav-mode-active" id="navHomeBtn" type="button" onclick="setPageView('home')">🏠 Home</button>
+        <button class="btn-outline" id="navBrandsBtn" type="button" onclick="setPageView('brands')">🏷️ Brands (<span id="brandsCountHeader">0</span>)</button>
         <a href="#customerReviewsSection" class="btn btn-soft">⭐ Reviews (<span id="reviewCountHeader">0</span>)</a>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Customer Link (Share)</button>
         <button class="btn-soft" onclick="openCart()">📋 Selected Items (<span id="cartCount">0</span>)</button>
@@ -574,25 +651,81 @@
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-box">
-      <div>
-        <h2 id="heroHeading">AK Bathware and Ceramic — Catalog &amp; Quotation Request</h2>
-        <p id="heroSub">Browse our Tiles, Bathroom Sets, Commodes, Basins &amp; Accessories catalog. Select items, choose Quantity, Pieces, Sq. Ft or Size, and send for quotation.</p>
+  <!-- BRANDS SECTION (Category 1, Category 2, Category 3 & None) -->
+  <section class="brands-section" id="brandsSection" style="display:none;">
+    <div class="brands-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:21px; color:#0a365c;">🏷️ Brands Directory (Category-wise &amp; None)</h2>
+          <p style="font-size:13px; color:var(--muted);">
+            Select <strong>Category 1</strong>, <strong>Category 2</strong>, or <strong>Category 3</strong> for category-wise brands, or select <strong>None</strong> to view all brands &amp; add new brands.
+          </p>
+        </div>
+        <button class="btn-outline" type="button" onclick="setPageView('home')">🏠 Back to Home Catalog</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-primary" onclick="openCart()">📋 Send Selected Items</button>
-        <button class="btn-wa" onclick="shareCustomerLink()">📲 Share Catalog on WhatsApp</button>
+
+      <div class="brands-cat-bar" id="brandsCatBar">
+        <button type="button" class="brand-cat-pill" data-bcat="Category 1" onclick="selectBrandCategory('Category 1')">Category 1</button>
+        <button type="button" class="brand-cat-pill" data-bcat="Category 2" onclick="selectBrandCategory('Category 2')">Category 2</button>
+        <button type="button" class="brand-cat-pill" data-bcat="Category 3" onclick="selectBrandCategory('Category 3')">Category 3</button>
+        <button type="button" class="brand-cat-pill active" data-bcat="None" onclick="selectBrandCategory('None')">None (All Brands &amp; Add)</button>
       </div>
+
+      <div id="brandFilterStatus" style="font-size:13px; font-weight:600; color:#0f4c81; margin-bottom:8px;"></div>
+
+      <div class="brands-add-box">
+        <h4 style="margin-bottom:10px; color:#0a365c;">➕ Add Brand (With Category 1 / 2 / 3 or None)</h4>
+        <div class="form-grid">
+          <div>
+            <label>Brand Name</label>
+            <input type="text" id="newBrandName" placeholder="e.g. Lanka Tiles / Rocell / Royal Ceramic" />
+          </div>
+          <div>
+            <label>Brand Category</label>
+            <select id="newBrandCategory">
+              <option value="None">None</option>
+              <option value="Category 1">Category 1</option>
+              <option value="Category 2">Category 2</option>
+              <option value="Category 3">Category 3</option>
+            </select>
+          </div>
+          <div>
+            <label>Brand Details / Items</label>
+            <input type="text" id="newBrandDesc" placeholder="e.g. Porcelain tiles, bath fittings, sizes..." />
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="addBrandEntry()">➕ Add Brand</button>
+        </div>
+      </div>
+
+      <h4 id="brandsListHeading" style="color:#0a365c; margin-bottom:6px;">All Brands</h4>
+      <div class="brands-cards-grid" id="brandsCardsGrid"></div>
     </div>
   </section>
 
-  <div class="controls">
-    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search catalog by name, size, finish or category..." oninput="renderProducts()" />
-    <div class="cat-pills" id="categoryPills"></div>
-  </div>
+  <!-- HOME SECTION -->
+  <div id="homeContentWrapper">
+    <section class="hero">
+      <div class="hero-box">
+        <div>
+          <h2 id="heroHeading">AK Bathware and Ceramic — Catalog &amp; Quotation Request</h2>
+          <p id="heroSub">Browse our Tiles, Bathroom Sets, Commodes, Basins &amp; Accessories catalog. Select items, choose Quantity, Pieces, Sq. Ft or Size, and send for quotation.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="openCart()">📋 Send Selected Items</button>
+          <button class="btn-wa" onclick="shareCustomerLink()">📲 Share Catalog on WhatsApp</button>
+        </div>
+      </div>
+    </section>
 
-  <main class="grid" id="productGrid"></main>
+    <div class="controls">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search catalog by name, size, finish or category..." oninput="renderProducts()" />
+      <div class="cat-pills" id="categoryPills"></div>
+    </div>
+
+    <main class="grid" id="productGrid"></main>
+  </div>
 
   <script>
     // === SUPABASE CONFIG ===
@@ -829,7 +962,6 @@
             <input type="text" id="pDesc" placeholder="Brand, material, finish (Glossy/Matt), coverage area or warranty details..." />
           </div>
 
-          <!-- Dynamic Multiple Photos Container -->
           <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
             <label style="margin-bottom:0; font-size:13px; color:#0a365c;">📸 Catalog Photos, Sizes/Finishes &amp; Photo-wise Descriptions (<span id="photoSlotsCount">1</span> Photos)</label>
             <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo / Size Option</button>
@@ -991,6 +1123,13 @@
       </svg>
     `);
 
+    const DEFAULT_BRANDS = [
+      { id: 'b1', name: 'Brand One', category: 'Category 1', desc: 'Category 1-க்குரிய Brand விவரங்கள்' },
+      { id: 'b2', name: 'Brand Two', category: 'Category 2', desc: 'Category 2-க்குரிய Brand விவரங்கள்' },
+      { id: 'b3', name: 'Brand Three', category: 'Category 3', desc: 'Category 3-க்குரிய Brand விவரங்கள்' },
+      { id: 'b4', name: 'General Brand (None)', category: 'None', desc: 'Category எதுவும் ஒதுக்கப்படாத Brand' }
+    ];
+
     const DEFAULT_STATE = {
       settings: {
         shopName: 'AK Bathware and Ceramic',
@@ -1003,6 +1142,7 @@
         pin: ADMIN_PIN
       },
       categories: [...DEFAULT_CATEGORIES],
+      brands: [...DEFAULT_BRANDS],
       products: [
         {
           id: 'p1',
@@ -1041,6 +1181,8 @@
     let state = loadState();
     let cart = [];
     let selectedCategory = 'All';
+    let currentPageView = 'home';
+    let selectedBrandCategory = 'None';
     let activePhotoIdx = {};
     let activeBillOrder = null;
     let activeBillUrl = '';
@@ -1061,6 +1203,7 @@
           if (parsed.settings.address === 'No.100, Dambulla Road, Ibbagamuwa' || parsed.settings.address === 'No.100,Dambulla Road,Ibbagamuwa') {
             parsed.settings.address = 'Dambulla Road, Kurunegala';
           }
+          parsed.brands = Array.isArray(parsed.brands) && parsed.brands.length ? parsed.brands : [...DEFAULT_BRANDS];
           parsed.products = (parsed.products || DEFAULT_STATE.products).map(p => ({
             ...p,
             images: Array.isArray(p.images) ? p.images : [],
@@ -1089,6 +1232,123 @@
       t.style.display = 'block';
       clearTimeout(window._soToastTimer);
       window._soToastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    /* === HOME & BRANDS NAVIGATION + CATEGORY 1, 2, 3 & NONE === */
+    function setPageView(view) {
+      currentPageView = view;
+      const homeEl = document.getElementById('homeContentWrapper');
+      const brandsEl = document.getElementById('brandsSection');
+      const homeBtn = document.getElementById('navHomeBtn');
+      const brandsBtn = document.getElementById('navBrandsBtn');
+
+      if (view === 'brands') {
+        homeEl.style.display = 'none';
+        brandsEl.style.display = 'block';
+        homeBtn.classList.remove('nav-mode-active');
+        brandsBtn.classList.add('nav-mode-active');
+        renderBrandsSection();
+      } else {
+        homeEl.style.display = 'block';
+        brandsEl.style.display = 'none';
+        homeBtn.classList.add('nav-mode-active');
+        brandsBtn.classList.remove('nav-mode-active');
+      }
+    }
+
+    function selectBrandCategory(cat) {
+      selectedBrandCategory = cat;
+      document.querySelectorAll('#brandsCatBar .brand-cat-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bcat === cat);
+      });
+      const catSelect = document.getElementById('newBrandCategory');
+      if (catSelect) catSelect.value = cat;
+      renderBrandsSection();
+    }
+
+    function addBrandEntry() {
+      const nameEl = document.getElementById('newBrandName');
+      const catEl = document.getElementById('newBrandCategory');
+      const descEl = document.getElementById('newBrandDesc');
+
+      const name = (nameEl.value || '').trim();
+      const category = catEl.value || 'None';
+      const desc = (descEl.value || '').trim();
+
+      if (!name) return showToast('Please enter a Brand name!');
+
+      state.brands.unshift({
+        id: 'b_' + Date.now(),
+        name,
+        category,
+        desc: desc || `${category} Brand`
+      });
+      saveState();
+
+      nameEl.value = '';
+      descEl.value = '';
+      renderBrandsSection();
+      updateOrderBadges();
+      showToast(`✅ Brand "${name}" added (${category})!`);
+    }
+
+    function deleteBrandEntry(brandId) {
+      state.brands = state.brands.filter(b => String(b.id) !== String(brandId));
+      saveState();
+      renderBrandsSection();
+      updateOrderBadges();
+      showToast('🗑️ Brand removed.');
+    }
+
+    function openBrandInCatalog(brandName) {
+      setPageView('home');
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) {
+        searchEl.value = brandName;
+        renderProducts();
+      }
+      showToast(`🔍 Showing catalog matches for "${brandName}"`);
+    }
+
+    function renderBrandsSection() {
+      const grid = document.getElementById('brandsCardsGrid');
+      const heading = document.getElementById('brandsListHeading');
+      const statusEl = document.getElementById('brandFilterStatus');
+      if (!grid) return;
+
+      const allBrands = state.brands || [];
+      let list = [];
+      if (selectedBrandCategory === 'None') {
+        list = allBrands;
+        if (heading) heading.textContent = `All Brands (${list.length})`;
+        if (statusEl) statusEl.textContent = 'None selected: Showing all brands across Category 1, Category 2, Category 3 & None. You can view & add brands here.';
+      } else {
+        list = allBrands.filter(b => b.category === selectedBrandCategory);
+        if (heading) heading.textContent = `${selectedBrandCategory} Brands (${list.length})`;
+        if (statusEl) statusEl.textContent = `${selectedBrandCategory} selected: Showing brands under ${selectedBrandCategory}.`;
+      }
+
+      if (!list.length) {
+        grid.innerHTML = `<p style="color:var(--muted); font-size:13.5px;">No brands in <strong>${selectedBrandCategory}</strong> yet. Add one above!</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(b => {
+        const isNone = b.category === 'None';
+        return `
+          <div class="brand-directory-card">
+            <div>
+              <span class="brand-cat-badge ${isNone ? 'none-badge' : ''}">${b.category}</span>
+              <div style="font-size:16px; font-weight:800; color:#0a365c;">${b.name}</div>
+              <p style="font-size:12.5px; color:#475569; margin-top:4px;">${b.desc || ''}</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="openBrandInCatalog('${String(b.name).replace(/'/g, "\\'")}')">🧱 View Items</button>
+              <button type="button" class="btn-danger" style="padding:6px 10px; font-size:12px;" onclick="deleteBrandEntry('${b.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function getPriceInfo(companyRaw, offerRaw) {
@@ -1335,6 +1595,7 @@
       renderCategorySelect();
       renderAdminCategoryChips();
       renderProducts();
+      renderBrandsSection();
       renderReviewProductOptions();
       renderPublicReviews();
       updateOrderBadges();
@@ -1546,7 +1807,6 @@
       renderProducts();
     }
 
-    /* === UNIT HELPER FUNCTIONS (QUANTITY / PIECES / SQ. FT / SIZE) === */
     function parseTileDimensionText(text) {
       if (!text) return null;
       const match = String(text).match(/(\d+(?:\.\d+)?)\s*[xX*\/]\s*(\d+(?:\.\d+)?)/);
@@ -1630,7 +1890,6 @@
       document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + (Number(i.qty) || 1), 0);
     }
 
-    /* === CUSTOMER SELECTION MODAL (QUANTITY / PIECES / SQ. FT / SIZE — NO PRICE SHOWN) === */
     function openCart() {
       const box = document.getElementById('cartItems');
       if (!cart.length) {
@@ -1782,7 +2041,6 @@
       window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    /* === CUSTOMER SUBMITS SELECTION (NO PRICE SHOWN) === */
     async function acceptOrderOnPage() {
       if (!cart.length) return showToast('Please select catalog items first!');
       const name = document.getElementById('custName').value.trim();
@@ -1862,7 +2120,6 @@
       showToast('✅ Selection submitted! Quotation will be prepared by RK Admin.');
     }
 
-    /* === ADMIN QUOTATION CREATION (SQ. FT ÷ TILE SIZE → PIECES + EXTRA PIECES BOX + QUOTATION) === */
     function getQuotationPieceAreaFromRow(idx) {
       const preset = document.getElementById(`qTileSize_${idx}`)?.value || '2x4';
       const customWrap = document.getElementById(`qCustomSizeWrap_${idx}`);
@@ -2080,7 +2337,6 @@
       showToast('✅ Quotation saved & Bill Photo ready!');
     }
 
-    /* === SHORT LINK & BILL PHOTO GENERATOR === */
     function buildShortBillUrl(order) {
       const base = `${window.location.origin}${window.location.pathname}`;
       return `${base}?order=${encodeURIComponent(order.id)}`;
@@ -2382,6 +2638,7 @@
       setTxt('completedOrderBadge', state.completedOrders.length);
       setTxt('reviewAdminBadge', state.reviews.length);
       setTxt('reviewCountHeader', state.reviews.length);
+      setTxt('brandsCountHeader', (state.brands || []).length);
     }
 
     function toggleReviewForm() {
@@ -2832,6 +3089,7 @@
             ...DEFAULT_STATE,
             ...parsed,
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+            brands: Array.isArray(parsed.brands) && parsed.brands.length ? parsed.brands : [...DEFAULT_BRANDS],
             orders: parsed.orders || [],
             completedOrders: parsed.completedOrders || [],
             reviews: parsed.reviews || []
