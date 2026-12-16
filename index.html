@@ -950,8 +950,12 @@
               <input type="text" id="brandNameInput" placeholder="Brand Name" />
             </div>
             <div>
-              <label>Role</label>
-              <input type="text" id="brandRoleInput" placeholder="Brand Role (e.g. Dealer / Partner)" />
+              <label>Role (Scroll &amp; Select or Add New)</label>
+              <select id="brandRoleSelect" onchange="onRoleSelectChange('brandRoleSelect', 'brandNewRoleBox')"></select>
+              <div id="brandNewRoleBox" style="display:none; margin-top:6px; gap:6px; align-items:center;">
+                <input type="text" id="brandNewRoleInput" placeholder="Enter new role (e.g. Authorized Dealer)" />
+                <button type="button" class="btn-soft" onclick="addCustomRoleFromBox('brandRoleSelect', 'brandNewRoleInput', 'brandNewRoleBox')">Add</button>
+              </div>
             </div>
             <div>
               <label>Detail</label>
@@ -967,10 +971,10 @@
         </div>
       </div>
 
-      <!-- 2. CATEGORY -->
+      <!-- 2. CATEGORY (Only Category 1 & Category 2 boxes) -->
       <div id="tabCategory" class="tab-pane">
         <div class="admin-block" id="adminCategorySection">
-          <div class="admin-block-title">📂 Category (2 Categories Only — Add, Edit &amp; Delete)</div>
+          <div class="admin-block-title">📂 Category (Category 1 &amp; Category 2 Only)</div>
           <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
             <div>
               <label>Category 1</label>
@@ -981,45 +985,39 @@
               <input type="text" id="catSlot2Input" placeholder="Category 2" oninput="syncCategorySlotsLive()" />
             </div>
           </div>
-
-          <div class="form-grid" style="margin-top:12px;">
-            <div>
-              <label>Add / Rename Category</label>
-              <input type="text" id="newCatNameInput" placeholder="Enter category name" />
-            </div>
-            <div>
-              <label>Target Slot (1 or 2)</label>
-              <select id="newCatSlotSelect">
-                <option value="0">Category 1</option>
-                <option value="1">Category 2</option>
-              </select>
-            </div>
-            <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-primary" onclick="addOrEditCategorySlot()">➕ Add / Edit Category</button>
-            </div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="saveTwoCategoriesBtn()">💾 Save Categories</button>
+            <button type="button" class="btn-danger" onclick="deleteCategorySlotByIndex(0)">🗑️ Reset Category 1</button>
+            <button type="button" class="btn-danger" onclick="deleteCategorySlotByIndex(1)">🗑️ Reset Category 2</button>
           </div>
-
-          <div class="brands-cards-grid" id="adminCategoryCardsGrid"></div>
         </div>
       </div>
 
-      <!-- 3. ITEMS -->
+      <!-- 3. ITEMS (Category first, Brand scroll dropdown, Role scroll/add dropdown) -->
       <div id="tabItems" class="tab-pane">
         <div class="admin-block" id="adminItemSection">
           <div class="admin-block-title" id="formModeTitle">🧱 Items (Add / Edit / Delete)</div>
           <input type="hidden" id="editProdId" />
           <div class="form-grid">
             <div>
-              <label>Item Name</label>
-              <input type="text" id="pName" placeholder="Item Name" />
-            </div>
-            <div>
               <label>Category</label>
               <select id="pCat"></select>
             </div>
             <div>
-              <label>Brand</label>
-              <select id="pBrand"></select>
+              <label>Brand (Scroll &amp; Select)</label>
+              <select id="pBrand" onchange="onItemBrandSelectChange()"></select>
+            </div>
+            <div>
+              <label>Role (Scroll &amp; Select or Add New)</label>
+              <select id="pRoleSelect" onchange="onRoleSelectChange('pRoleSelect', 'itemNewRoleBox')"></select>
+              <div id="itemNewRoleBox" style="display:none; margin-top:6px; gap:6px; align-items:center;">
+                <input type="text" id="itemNewRoleInput" placeholder="Enter new role (e.g. Authorized Dealer)" />
+                <button type="button" class="btn-soft" onclick="addCustomRoleFromBox('pRoleSelect', 'itemNewRoleInput', 'itemNewRoleBox')">Add</button>
+              </div>
+            </div>
+            <div>
+              <label>Item Name</label>
+              <input type="text" id="pName" placeholder="Item Name" />
             </div>
             <div>
               <label>Admin Reference Company Price / MRP (Hidden from Customer)</label>
@@ -1051,7 +1049,7 @@
           <table>
             <thead>
               <tr>
-                <th>Item &amp; Brand</th>
+                <th>Item, Brand &amp; Role</th>
                 <th>Category</th>
                 <th>Ref. Price</th>
                 <th>Action</th>
@@ -1219,9 +1217,20 @@
       </svg>
     `);
 
+    const DEFAULT_ROLES = [
+      'Authorized Dealer',
+      'Sole Agent',
+      'Exclusive Distributor',
+      'Partner',
+      'Importer',
+      'Manufacturer',
+      'Wholesaler',
+      'Retailer'
+    ];
+
     const DEFAULT_BRANDS = [
-      { id: 'b1', name: 'Brand 1', role: 'Partner', detail: 'Brand 1 Details' },
-      { id: 'b2', name: 'Brand 2', role: 'Dealer', detail: 'Brand 2 Details' }
+      { id: 'b1', name: 'Brand 1', role: 'Authorized Dealer', detail: 'Brand 1 Details' },
+      { id: 'b2', name: 'Brand 2', role: 'Partner', detail: 'Brand 2 Details' }
     ];
 
     const DEFAULT_STATE = {
@@ -1236,6 +1245,7 @@
         pin: ADMIN_PIN
       },
       categories: ['Category 1', 'Category 2'],
+      roles: [...DEFAULT_ROLES],
       brands: [...DEFAULT_BRANDS],
       products: [
         {
@@ -1243,7 +1253,7 @@
           name: 'Porcelain Marble Finish Floor Tile',
           category: 'Category 1',
           brand: 'Brand 1',
-          role: 'Partner',
+          role: 'Authorized Dealer',
           companyPrice: 1450,
           offerPrice: 1150,
           desc: 'Tap photos or sizes to view size/finish description & select for quotation.',
@@ -1293,6 +1303,13 @@
       ];
     }
 
+    function getAllRoles() {
+      const saved = Array.isArray(state.roles) ? state.roles : [];
+      const brandRoles = (state.brands || []).map(b => b.role).filter(Boolean);
+      const prodRoles = (state.products || []).map(p => p.role).filter(Boolean);
+      return Array.from(new Set([...DEFAULT_ROLES, ...saved, ...brandRoles, ...prodRoles]));
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -1306,11 +1323,12 @@
           }
           parsed.categories = rawCats;
           parsed.settings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
+          parsed.roles = Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : [...DEFAULT_ROLES];
           parsed.brands = Array.isArray(parsed.brands)
             ? parsed.brands.map(b => ({
                 id: b.id || ('b_' + Math.random().toString(36).slice(2, 7)),
                 name: b.name || '',
-                role: b.role || '',
+                role: b.role || 'Authorized Dealer',
                 detail: b.detail || b.desc || ''
               }))
             : [...DEFAULT_BRANDS];
@@ -1347,6 +1365,52 @@
       window._soToastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
 
+    function syncRoleDropdowns() {
+      const roles = getAllRoles();
+      ['brandRoleSelect', 'pRoleSelect'].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `<option value="">-- Select Role --</option>` +
+          roles.map(r => `<option value="${String(r).replace(/"/g, '&quot;')}">${r}</option>`).join('') +
+          `<option value="__ADD_NEW__">+ Add New Role...</option>`;
+        if (prev && prev !== '__ADD_NEW__' && roles.includes(prev)) {
+          el.value = prev;
+        }
+      });
+    }
+
+    function onRoleSelectChange(selectId, boxId) {
+      const sel = document.getElementById(selectId);
+      const box = document.getElementById(boxId);
+      if (!sel || !box) return;
+      if (sel.value === '__ADD_NEW__') {
+        box.style.display = 'flex';
+        const inp = box.querySelector('input');
+        if (inp) inp.focus();
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function addCustomRoleFromBox(selectId, inputId, boxId) {
+      const inp = document.getElementById(inputId);
+      const val = (inp?.value || '').trim();
+      if (!val) return showToast('Please enter a role name!');
+      if (!Array.isArray(state.roles)) state.roles = [...DEFAULT_ROLES];
+      if (!state.roles.some(r => r.toLowerCase() === val.toLowerCase())) {
+        state.roles.push(val);
+      }
+      saveState();
+      syncRoleDropdowns();
+      const sel = document.getElementById(selectId);
+      if (sel) sel.value = val;
+      if (inp) inp.value = '';
+      const box = document.getElementById(boxId);
+      if (box) box.style.display = 'none';
+      showToast(`✅ Role "${val}" added!`);
+    }
+
     function setPageView(view) {
       currentPageView = view;
       const homeEl = document.getElementById('homeContentWrapper');
@@ -1371,7 +1435,11 @@
     function saveBrandEntry() {
       const editId = (document.getElementById('editBrandId')?.value || '').trim();
       const name = (document.getElementById('brandNameInput')?.value || '').trim();
-      const role = (document.getElementById('brandRoleInput')?.value || '').trim();
+      let role = (document.getElementById('brandRoleSelect')?.value || '').trim();
+      if (role === '__ADD_NEW__') {
+        role = (document.getElementById('brandNewRoleInput')?.value || '').trim();
+        if (role && !state.roles.includes(role)) state.roles.push(role);
+      }
       const detail = (document.getElementById('brandDetailInput')?.value || '').trim();
 
       if (!name) return showToast('Please enter Brand Name!');
@@ -1384,7 +1452,7 @@
           state.products.forEach(p => {
             if (p.brand === oldName) {
               p.brand = name;
-              p.role = role;
+              if (role) p.role = role;
             }
           });
         }
@@ -1401,6 +1469,7 @@
 
       saveState();
       resetBrandForm();
+      syncRoleDropdowns();
       syncAdminDropdowns();
       populateHomeFilters();
       renderAdminBrandsGrid();
@@ -1412,9 +1481,12 @@
     function editBrandEntry(brandId) {
       const b = state.brands.find(x => String(x.id) === String(brandId));
       if (!b) return;
+      syncRoleDropdowns();
       document.getElementById('editBrandId').value = b.id;
       document.getElementById('brandNameInput').value = b.name || '';
-      document.getElementById('brandRoleInput').value = b.role || '';
+      const roleSel = document.getElementById('brandRoleSelect');
+      if (roleSel) roleSel.value = b.role || '';
+      document.getElementById('brandNewRoleBox').style.display = 'none';
       document.getElementById('brandDetailInput').value = b.detail || '';
       document.getElementById('brandFormTitle').textContent = '🏷️ Brand (Editing)';
       document.getElementById('saveBrandBtn').textContent = '💾 Update Brand';
@@ -1439,7 +1511,9 @@
     function resetBrandForm() {
       if (document.getElementById('editBrandId')) document.getElementById('editBrandId').value = '';
       if (document.getElementById('brandNameInput')) document.getElementById('brandNameInput').value = '';
-      if (document.getElementById('brandRoleInput')) document.getElementById('brandRoleInput').value = '';
+      if (document.getElementById('brandRoleSelect')) document.getElementById('brandRoleSelect').value = '';
+      if (document.getElementById('brandNewRoleInput')) document.getElementById('brandNewRoleInput').value = '';
+      if (document.getElementById('brandNewRoleBox')) document.getElementById('brandNewRoleBox').style.display = 'none';
       if (document.getElementById('brandDetailInput')) document.getElementById('brandDetailInput').value = '';
       if (document.getElementById('brandFormTitle')) document.getElementById('brandFormTitle').textContent = '🏷️ Brand (Name, Role & Detail)';
       if (document.getElementById('saveBrandBtn')) document.getElementById('saveBrandBtn').textContent = '➕ Add Brand';
@@ -1507,7 +1581,6 @@
       const s2 = document.getElementById('catSlot2Input');
       if (s1 && document.activeElement !== s1) s1.value = c1;
       if (s2 && document.activeElement !== s2) s2.value = c2;
-      renderAdminCategoryCards();
       syncAdminDropdowns();
       populateHomeFilters();
     }
@@ -1526,49 +1599,15 @@
 
       state.categories = [next1, next2];
       saveState();
-      renderAdminCategoryCards();
       syncAdminDropdowns();
       populateHomeFilters();
       renderProducts();
       renderAdminProducts();
     }
 
-    function addOrEditCategorySlot() {
-      const inputVal = (document.getElementById('newCatNameInput')?.value || '').trim();
-      const slotIdx = Number(document.getElementById('newCatSlotSelect')?.value || 0);
-      const [c1, c2] = getTwoCategories();
-      const oldName = slotIdx === 0 ? c1 : c2;
-      const newName = inputVal || `Category ${slotIdx + 1}`;
-
-      state.products.forEach(p => {
-        if (p.category === oldName) p.category = newName;
-      });
-
-      const updated = [c1, c2];
-      updated[slotIdx] = newName;
-      state.categories = updated;
-
-      if (document.getElementById('newCatNameInput')) document.getElementById('newCatNameInput').value = '';
-      if (document.getElementById('catSlot1Input')) document.getElementById('catSlot1Input').value = updated[0];
-      if (document.getElementById('catSlot2Input')) document.getElementById('catSlot2Input').value = updated[1];
-
-      saveState();
-      renderAdminCategoryCards();
-      syncAdminDropdowns();
-      populateHomeFilters();
-      renderProducts();
-      renderAdminProducts();
-      showToast(`✅ Category ${slotIdx + 1} saved: "${newName}"`);
-    }
-
-    function editCategorySlotByIndex(slotIdx) {
-      const [c1, c2] = getTwoCategories();
-      const currentName = slotIdx === 0 ? c1 : c2;
-      if (document.getElementById('newCatSlotSelect')) document.getElementById('newCatSlotSelect').value = String(slotIdx);
-      if (document.getElementById('newCatNameInput')) {
-        document.getElementById('newCatNameInput').value = currentName;
-        document.getElementById('newCatNameInput').focus();
-      }
+    function saveTwoCategoriesBtn() {
+      syncCategorySlotsLive();
+      showToast('✅ Category 1 & Category 2 saved!');
     }
 
     function deleteCategorySlotByIndex(slotIdx) {
@@ -1589,35 +1628,11 @@
       if (document.getElementById('catSlot2Input')) document.getElementById('catSlot2Input').value = updated[1];
 
       saveState();
-      renderAdminCategoryCards();
       syncAdminDropdowns();
       populateHomeFilters();
       renderProducts();
       renderAdminProducts();
       showToast(`🗑️ Category ${slotIdx + 1} reset to "${defaultName}".`);
-    }
-
-    function renderAdminCategoryCards() {
-      const grid = document.getElementById('adminCategoryCardsGrid');
-      if (!grid) return;
-      const [c1, c2] = getTwoCategories();
-      const slots = [
-        { idx: 0, label: 'Category 1', name: c1 },
-        { idx: 1, label: 'Category 2', name: c2 }
-      ];
-
-      grid.innerHTML = slots.map(s => `
-        <div class="brand-directory-card">
-          <div>
-            <span class="brand-role-badge">${s.label}</span>
-            <div style="font-size:15px; font-weight:800; color:#0a365c;">${s.name}</div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn-soft" style="padding:5px 10px; font-size:12px;" onclick="editCategorySlotByIndex(${s.idx})">Edit</button>
-            <button type="button" class="btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteCategorySlotByIndex(${s.idx})">Delete</button>
-          </div>
-        </div>
-      `).join('');
     }
 
     function syncAdminDropdowns() {
@@ -1635,10 +1650,24 @@
       const pBrand = document.getElementById('pBrand');
       if (pBrand) {
         const prevB = pBrand.value;
-        const brandNames = (state.brands || []).map(b => b.name).filter(Boolean);
+        const brandNames = Array.from(new Set([
+          ...(state.brands || []).map(b => b.name).filter(Boolean),
+          ...state.products.map(p => p.brand).filter(Boolean)
+        ]));
         pBrand.innerHTML = `<option value="">-- Select Brand --</option>` +
           brandNames.map(bn => `<option value="${String(bn).replace(/"/g, '&quot;')}">${bn}</option>`).join('');
         pBrand.value = brandNames.includes(prevB) ? prevB : '';
+      }
+      syncRoleDropdowns();
+    }
+
+    function onItemBrandSelectChange() {
+      const brandName = (document.getElementById('pBrand')?.value || '').trim();
+      const brandObj = (state.brands || []).find(b => String(b.name).toLowerCase() === brandName.toLowerCase());
+      const roleSel = document.getElementById('pRoleSelect');
+      if (brandObj && brandObj.role && roleSel) {
+        syncRoleDropdowns();
+        roleSel.value = brandObj.role;
       }
     }
 
@@ -1937,6 +1966,7 @@
       const waUrl = 'https://wa.me/' + String(s.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.origin + window.location.pathname);
       document.getElementById('topWaLink').href = waUrl;
 
+      syncRoleDropdowns();
       syncCategoryInputsFromState();
       renderAdminBrandsGrid();
       renderPublicBrandsGrid();
@@ -3066,6 +3096,7 @@
 
     function openAdminPanel() {
       if (!adminPhotoSlots.length) initAdminPhotoSlots();
+      syncRoleDropdowns();
       syncCategoryInputsFromState();
       renderAdminBrandsGrid();
       renderAdminProducts();
@@ -3119,8 +3150,15 @@
       const [c1] = getTwoCategories();
       const category = document.getElementById('pCat').value || c1 || 'Category 1';
       const brand = (document.getElementById('pBrand').value || '').trim();
-      const brandObj = state.brands.find(b => String(b.name).toLowerCase() === brand.toLowerCase());
-      const role = brandObj ? (brandObj.role || '') : '';
+      let role = (document.getElementById('pRoleSelect')?.value || '').trim();
+      if (role === '__ADD_NEW__') {
+        role = (document.getElementById('itemNewRoleInput')?.value || '').trim();
+        if (role && !state.roles.includes(role)) state.roles.push(role);
+      }
+      if (!role && brand) {
+        const brandObj = state.brands.find(b => String(b.name).toLowerCase() === brand.toLowerCase());
+        role = brandObj ? (brandObj.role || '') : '';
+      }
       const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
       const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
       const desc = document.getElementById('pDesc').value.trim();
@@ -3204,10 +3242,14 @@
       const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
       const [c1, c2] = getTwoCategories();
+      syncAdminDropdowns();
       document.getElementById('editProdId').value = p.id;
-      document.getElementById('pName').value = p.name;
       document.getElementById('pCat').value = (p.category === c1 || p.category === c2) ? p.category : c1;
       document.getElementById('pBrand').value = p.brand || '';
+      const roleSel = document.getElementById('pRoleSelect');
+      if (roleSel) roleSel.value = p.role || '';
+      document.getElementById('itemNewRoleBox').style.display = 'none';
+      document.getElementById('pName').value = p.name;
       document.getElementById('pCompanyPrice').value = p.companyPrice;
       document.getElementById('pOfferPrice').value = p.offerPrice;
       document.getElementById('pDesc').value = p.desc || '';
@@ -3242,12 +3284,14 @@
 
     function resetProdForm() {
       const [c1] = getTwoCategories();
-      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc'].forEach(id => {
+      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc', 'itemNewRoleInput'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
       if (document.getElementById('pCat')) document.getElementById('pCat').value = c1 || 'Category 1';
       if (document.getElementById('pBrand')) document.getElementById('pBrand').value = '';
+      if (document.getElementById('pRoleSelect')) document.getElementById('pRoleSelect').value = '';
+      if (document.getElementById('itemNewRoleBox')) document.getElementById('itemNewRoleBox').style.display = 'none';
       initAdminPhotoSlots();
     }
 
@@ -3257,7 +3301,7 @@
         <tr>
           <td>
             <strong>${p.name}</strong><br/>
-            <small>${p.brand ? `Brand: ${p.brand}` : 'No Brand'} (${getProductImages(p).length} photos)</small>
+            <small>${p.brand ? `Brand: ${p.brand}` : 'No Brand'}${p.role ? ` • Role: ${p.role}` : ''} (${getProductImages(p).length} photos)</small>
           </td>
           <td>${p.category}</td>
           <td><strong>${cur} ${Number(p.offerPrice || 0).toLocaleString()}</strong></td>
@@ -3426,6 +3470,7 @@
             ...DEFAULT_STATE,
             ...parsed,
             categories: rawCats,
+            roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : [...DEFAULT_ROLES],
             settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
             brands: Array.isArray(parsed.brands) ? parsed.brands : [...DEFAULT_BRANDS],
             orders: parsed.orders || [],
