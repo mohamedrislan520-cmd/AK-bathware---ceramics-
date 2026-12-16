@@ -993,15 +993,19 @@
         </div>
       </div>
 
-      <!-- 3. ITEMS (Category first, Brand scroll dropdown, Role scroll/add dropdown) -->
+      <!-- 3. ITEMS (Two Category boxes + Brand scroll dropdown + Role scroll/add dropdown) -->
       <div id="tabItems" class="tab-pane">
         <div class="admin-block" id="adminItemSection">
           <div class="admin-block-title" id="formModeTitle">🧱 Items (Add / Edit / Delete)</div>
           <input type="hidden" id="editProdId" />
           <div class="form-grid">
             <div>
-              <label>Category</label>
-              <select id="pCat"></select>
+              <label id="itemCat1Label">Category 1</label>
+              <select id="pCat1"></select>
+            </div>
+            <div>
+              <label id="itemCat2Label">Category 2 (Optional)</label>
+              <select id="pCat2"></select>
             </div>
             <div>
               <label>Brand (Scroll &amp; Select)</label>
@@ -1252,6 +1256,7 @@
           id: 'p1',
           name: 'Porcelain Marble Finish Floor Tile',
           category: 'Category 1',
+          categories: ['Category 1'],
           brand: 'Brand 1',
           role: 'Authorized Dealer',
           companyPrice: 1450,
@@ -1303,6 +1308,14 @@
       ];
     }
 
+    function getProductCategories(p) {
+      const [c1, c2] = getTwoCategories();
+      const raw = Array.isArray(p.categories) && p.categories.length
+        ? p.categories
+        : (p.category ? [p.category] : [c1]);
+      return Array.from(new Set(raw.map(x => String(x || '').trim()).filter(Boolean)));
+    }
+
     function getAllRoles() {
       const saved = Array.isArray(state.roles) ? state.roles : [];
       const brandRoles = (state.brands || []).map(b => b.role).filter(Boolean);
@@ -1332,14 +1345,20 @@
                 detail: b.detail || b.desc || ''
               }))
             : [...DEFAULT_BRANDS];
-          parsed.products = (parsed.products || DEFAULT_STATE.products).map(p => ({
-            ...p,
-            category: p.category || rawCats[0] || 'Category 1',
-            brand: p.brand || '',
-            role: p.role || '',
-            images: Array.isArray(p.images) ? p.images : [],
-            variants: Array.isArray(p.variants) ? p.variants : []
-          }));
+          parsed.products = (parsed.products || DEFAULT_STATE.products).map(p => {
+            const catsArr = Array.isArray(p.categories) && p.categories.length
+              ? p.categories
+              : [p.category || rawCats[0] || 'Category 1'];
+            return {
+              ...p,
+              category: catsArr[0] || rawCats[0] || 'Category 1',
+              categories: catsArr,
+              brand: p.brand || '',
+              role: p.role || '',
+              images: Array.isArray(p.images) ? p.images : [],
+              variants: Array.isArray(p.variants) ? p.variants : []
+            };
+          });
           parsed.orders = parsed.orders || [];
           parsed.completedOrders = parsed.completedOrders || [];
           parsed.reviews = parsed.reviews || [];
@@ -1595,6 +1614,9 @@
       state.products.forEach(p => {
         if (p.category === old1) p.category = next1;
         else if (p.category === old2) p.category = next2;
+        if (Array.isArray(p.categories)) {
+          p.categories = p.categories.map(c => c === old1 ? next1 : (c === old2 ? next2 : c));
+        }
       });
 
       state.categories = [next1, next2];
@@ -1618,6 +1640,9 @@
 
       state.products.forEach(p => {
         if (p.category === oldName) p.category = fallbackName;
+        if (Array.isArray(p.categories)) {
+          p.categories = p.categories.map(c => c === oldName ? fallbackName : c);
+        }
       });
 
       const updated = [c1, c2];
@@ -1637,14 +1662,30 @@
 
     function syncAdminDropdowns() {
       const [c1, c2] = getTwoCategories();
-      const pCat = document.getElementById('pCat');
-      if (pCat) {
-        const prev = pCat.value;
-        pCat.innerHTML = `
+      const l1 = document.getElementById('itemCat1Label');
+      const l2 = document.getElementById('itemCat2Label');
+      if (l1) l1.textContent = c1 || 'Category 1';
+      if (l2) l2.textContent = `${c2 || 'Category 2'} (Optional / 2nd Box)`;
+
+      const pCat1 = document.getElementById('pCat1');
+      if (pCat1) {
+        const prev1 = pCat1.value;
+        pCat1.innerHTML = `
           <option value="${String(c1).replace(/"/g, '&quot;')}">${c1}</option>
           <option value="${String(c2).replace(/"/g, '&quot;')}">${c2}</option>
         `;
-        pCat.value = [c1, c2].includes(prev) ? prev : c1;
+        pCat1.value = [c1, c2].includes(prev1) ? prev1 : c1;
+      }
+
+      const pCat2 = document.getElementById('pCat2');
+      if (pCat2) {
+        const prev2 = pCat2.value;
+        pCat2.innerHTML = `
+          <option value="">-- None (1 Category Only) --</option>
+          <option value="${String(c1).replace(/"/g, '&quot;')}">${c1}</option>
+          <option value="${String(c2).replace(/"/g, '&quot;')}">${c2}</option>
+        `;
+        pCat2.value = ['', c1, c2].includes(prev2) ? prev2 : '';
       }
 
       const pBrand = document.getElementById('pBrand');
@@ -1876,17 +1917,22 @@
 
         if (!prodRes.error && Array.isArray(prodRes.data) && prodRes.data.length > 0) {
           const [c1, c2] = getTwoCategories();
-          state.products = prodRes.data.map((row, idx) => {
+          const cloudProducts = prodRes.data.map((row, idx) => {
             const imgs = Array.isArray(row.images) ? row.images.map(normalizeImageUrl).filter(Boolean) : [];
             const vars = Array.isArray(row.variants) ? row.variants : [];
             const mergedImgs = [...new Set([...imgs, ...vars.map(v => normalizeImageUrl(v.image)).filter(Boolean)])];
             const offerPrice = Number(row.offer_price || row.price || 0);
             const companyPrice = Number(row.company_price || row.mrp || offerPrice);
-            const catVal = (row.category === c1 || row.category === c2) ? row.category : c1;
+            const rawCats = Array.isArray(row.categories) && row.categories.length
+              ? row.categories
+              : String(row.category || c1).split(',').map(s => s.trim()).filter(Boolean);
+            const validCats = rawCats.filter(x => x === c1 || x === c2);
+            const finalCats = validCats.length ? Array.from(new Set(validCats)) : [c1];
             return {
               id: row.id || ('sb_p_' + idx),
               name: row.name || ('Catalog Item ' + (idx + 1)),
-              category: catVal,
+              category: finalCats[0] || c1,
+              categories: finalCats,
               brand: row.brand || '',
               role: row.role || '',
               companyPrice,
@@ -1896,6 +1942,8 @@
               variants: vars
             };
           });
+          const localOnly = state.products.filter(lp => !cloudProducts.some(cp => String(cp.id) === String(lp.id)));
+          state.products = [...cloudProducts, ...localOnly];
         }
 
         if (!ordRes.error && Array.isArray(ordRes.data)) {
@@ -1987,17 +2035,17 @@
 
     function renderProducts() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const [c1, c2] = getTwoCategories();
       const list = state.products.filter(p => {
-        const matchCat1 = cat1Selected === 'All' || p.category === cat1Selected;
-        const matchCat2 = cat2Selected === 'All' || p.category === cat2Selected;
+        const pCats = getProductCategories(p);
+        const matchCat1 = cat1Selected === 'All' || pCats.includes(cat1Selected);
+        const matchCat2 = cat2Selected === 'All' || pCats.includes(cat2Selected);
         const matchBrand = brandHomeSelected === 'All' || String(p.brand || '').toLowerCase() === brandHomeSelected.toLowerCase();
         const matchSearch = !q
           || p.name.toLowerCase().includes(q)
           || (p.desc || '').toLowerCase().includes(q)
           || (p.brand || '').toLowerCase().includes(q)
           || (p.role || '').toLowerCase().includes(q)
-          || (p.category || '').toLowerCase().includes(q);
+          || pCats.join(' ').toLowerCase().includes(q);
         return matchCat1 && matchCat2 && matchBrand && matchSearch;
       });
 
@@ -2012,7 +2060,7 @@
         const idx = Math.max(0, Math.min(activePhotoIdx[p.id] || 0, imgs.length - 1));
         const currentImg = imgs[idx] || FALLBACK_TILE_IMG;
         const { label, photoDesc } = getPhotoPricing(p, idx);
-        const catDisplay = (p.category === c1 || p.category === c2) ? p.category : c1;
+        const catDisplay = getProductCategories(p).join(' • ');
         const metaLine = [p.brand ? `Brand: ${p.brand}` : '', p.role ? `Role: ${p.role}` : ''].filter(Boolean).join(' • ');
 
         return `
@@ -3148,7 +3196,11 @@
       const id = document.getElementById('editProdId').value;
       const name = document.getElementById('pName').value.trim();
       const [c1] = getTwoCategories();
-      const category = document.getElementById('pCat').value || c1 || 'Category 1';
+      const catVal1 = (document.getElementById('pCat1')?.value || '').trim();
+      const catVal2 = (document.getElementById('pCat2')?.value || '').trim();
+      const selectedCats = Array.from(new Set([catVal1 || c1 || 'Category 1', catVal2].filter(Boolean)));
+      const primaryCategory = selectedCats[0] || c1 || 'Category 1';
+
       const brand = (document.getElementById('pBrand').value || '').trim();
       let role = (document.getElementById('pRoleSelect')?.value || '').trim();
       if (role === '__ADD_NEW__') {
@@ -3191,7 +3243,8 @@
       const prodObj = {
         id: id || ('p_' + Date.now()),
         name,
-        category,
+        category: primaryCategory,
+        categories: selectedCats,
         brand,
         role,
         companyPrice: finalCompany,
@@ -3201,6 +3254,7 @@
         variants
       };
 
+      let cloudSynced = false;
       if (sbClient) {
         const dbPayload = {
           name: prodObj.name,
@@ -3215,11 +3269,19 @@
         };
         if (id && !String(id).startsWith('p_')) {
           const { error } = await sbClient.from('products').update(dbPayload).eq('id', id);
-          if (error) return showToast('❌ Supabase update error: ' + error.message);
+          if (error) {
+            showToast('⚠️ Saved locally (Supabase policy: ' + error.message + ')');
+          } else {
+            cloudSynced = true;
+          }
         } else {
           const { data, error } = await sbClient.from('products').insert([dbPayload]).select().maybeSingle();
-          if (error) return showToast('❌ Supabase insert error: ' + error.message);
-          if (data && data.id) prodObj.id = data.id;
+          if (error) {
+            showToast('⚠️ Saved locally (Supabase policy: ' + error.message + ')');
+          } else {
+            if (data && data.id) prodObj.id = data.id;
+            cloudSynced = true;
+          }
         }
       }
 
@@ -3235,16 +3297,22 @@
       renderAll();
       renderAdminProducts();
       renderReports();
-      showToast('✅ Item saved!');
+      if (cloudSynced || !sbClient) {
+        showToast('✅ Item saved!');
+      }
     }
 
     function editProduct(id) {
       const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
       const [c1, c2] = getTwoCategories();
+      const pCats = getProductCategories(p);
       syncAdminDropdowns();
       document.getElementById('editProdId').value = p.id;
-      document.getElementById('pCat').value = (p.category === c1 || p.category === c2) ? p.category : c1;
+      const firstCat = pCats[0] || p.category;
+      const secondCat = pCats.find(c => c !== firstCat) || '';
+      document.getElementById('pCat1').value = (firstCat === c1 || firstCat === c2) ? firstCat : c1;
+      document.getElementById('pCat2').value = (secondCat === c1 || secondCat === c2) ? secondCat : '';
       document.getElementById('pBrand').value = p.brand || '';
       const roleSel = document.getElementById('pRoleSelect');
       if (roleSel) roleSel.value = p.role || '';
@@ -3288,7 +3356,8 @@
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
-      if (document.getElementById('pCat')) document.getElementById('pCat').value = c1 || 'Category 1';
+      if (document.getElementById('pCat1')) document.getElementById('pCat1').value = c1 || 'Category 1';
+      if (document.getElementById('pCat2')) document.getElementById('pCat2').value = '';
       if (document.getElementById('pBrand')) document.getElementById('pBrand').value = '';
       if (document.getElementById('pRoleSelect')) document.getElementById('pRoleSelect').value = '';
       if (document.getElementById('itemNewRoleBox')) document.getElementById('itemNewRoleBox').style.display = 'none';
@@ -3303,7 +3372,7 @@
             <strong>${p.name}</strong><br/>
             <small>${p.brand ? `Brand: ${p.brand}` : 'No Brand'}${p.role ? ` • Role: ${p.role}` : ''} (${getProductImages(p).length} photos)</small>
           </td>
-          <td>${p.category}</td>
+          <td>${getProductCategories(p).join(' • ')}</td>
           <td><strong>${cur} ${Number(p.offerPrice || 0).toLocaleString()}</strong></td>
           <td>
             <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
