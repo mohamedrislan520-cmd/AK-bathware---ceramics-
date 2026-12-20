@@ -3,493 +3,470 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AK Bathware and Ceramic — Online Catalog & RK Admin</title>
+  <title>AK Bathware and Ceramic — Online Catalog & Quotation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #0f4c81;
-      --primary-dark: #0a365c;
-      --primary-light: #eff6ff;
-      --accent: #d97706;
-      --whatsapp: #16a34a;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 8px 24px rgba(15, 76, 129, 0.08);
+      --green: #4fb88f;
+      --green-dark: #3da07a;
+      --red: #d91c3d;
+      --blue: #009fe3;
+      --dark: #111111;
+      --text: #333333;
+      --muted: #777777;
+      --border: #e2e2e2;
+      --bg: #f6f6f6;
+      --white: #ffffff;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
-
-    .topbar {
-      background: linear-gradient(90deg, #0a365c, #0f4c81);
-      color: #fff;
-      font-size: 13px;
-      padding: 8px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
     }
-    .topbar a { color: #fde68a; text-decoration: none; font-weight: 600; }
+    h1, h2, h3, h4, .font-head {
+      font-family: 'Montserrat', sans-serif;
+    }
 
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* HEADER */
     header {
-      background: #fff;
+      background: var(--white);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
     }
-    .nav-wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px 16px;
+    .header-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 14px 0;
       flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand h1 { font-size: 22px; color: var(--primary); font-weight: 800; letter-spacing: -0.5px; }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    button, .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.2s;
-      text-decoration: none;
-      touch-action: manipulation;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-wa { background: var(--whatsapp); color: #fff; }
-    .btn-wa:hover { background: #15803d; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-soft { background: var(--primary-light); color: var(--primary); }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
-    .btn-success { background: #dcfce7; color: #166534; }
-    .nav-mode-active {
-      background: var(--primary) !important;
-      color: #fff !important;
-      border-color: var(--primary) !important;
-    }
-
-    .main-mode-bar {
-      max-width: 1200px;
-      margin: 14px auto 0;
-      padding: 0 16px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .cat-cascade-panel {
-      max-width: 1200px;
-      margin: 12px auto 0;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .cat-select-card {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 12px 14px;
-      box-shadow: 0 3px 12px rgba(15, 76, 129, 0.05);
-    }
-    .cat-select-card.highlighted {
-      border-color: var(--primary);
-      border-width: 1.5px;
-    }
-    .cat-select-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .cat-select-title {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #0a365c;
-      text-transform: uppercase;
-    }
-    .cat-select-hint {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .brands-section {
-      max-width: 1200px;
-      margin: 16px auto 0;
-      padding: 0 16px;
-    }
-    .brands-panel {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-    .admin-block {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-    .admin-block-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #0a365c;
-      margin-bottom: 10px;
-    }
-    .brands-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .brand-directory-card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .brand-role-badge {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .hero { max-width: 1200px; margin: 16px auto; padding: 0 16px; }
-    .hero-box {
-      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 60%, #fef3c7 100%);
-      border: 1px solid #bfdbfe;
-      border-radius: 20px;
-      padding: 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .hero-box h2 { font-size: 23px; color: #0a365c; margin-bottom: 6px; }
-    .hero-box p { color: #334155; font-size: 14px; max-width: 650px; }
-
-    .controls {
-      max-width: 1200px;
-      margin: 14px auto;
-      padding: 0 16px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .search-input {
-      flex: 1;
-      min-width: 220px;
-      padding: 11px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 14px;
-      background: #fff;
-    }
-
-    .grid {
-      max-width: 1200px;
-      margin: 14px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 18px;
-      max-height: 75vh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-    }
-    .img-box { position: relative; height: 220px; background: #eff6ff; }
-    .img-box > img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
-    .btn-zoom {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      color: #fff;
-      font-size: 11px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      z-index: 2;
-    }
-    .btn-zoom:hover { background: rgba(15, 23, 42, 0.92); }
-    .thumbs {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      background: rgba(255,255,255,0.92);
-      padding: 4px 8px;
-      border-radius: 999px;
-      z-index: 2;
-      max-width: 92%;
-      overflow-x: auto;
-    }
-    .thumbs img {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-      cursor: pointer;
-      border: 2px solid transparent;
-      flex-shrink: 0;
-    }
-    .thumbs img.active { border-color: var(--primary); }
-
-    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
-    .cat-tag { font-size: 11px; color: var(--primary); font-weight: 700; text-transform: uppercase; }
-    .card-title { font-size: 16px; font-weight: 700; margin: 4px 0; }
-    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; flex: 1; }
-    .photo-option-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #0a365c;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 5px 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      display: inline-block;
-    }
-    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    .cart-item-card {
-      padding: 10px;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      background: #f8fafc;
-      margin-bottom: 10px;
-    }
-    .cart-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .cart-unit-controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .cart-unit-controls label {
-      margin-bottom: 2px;
-      font-size: 11.5px;
-    }
-
-    .photo-slots-wrapper {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-      margin-top: 4px;
-    }
-    .photo-slot {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px;
-      position: relative;
-    }
-    .photo-slot-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .photo-preview-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .photo-thumb-preview {
-      width: 64px;
-      height: 64px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid #cbd5e1;
-      background: #eff6ff;
-      flex-shrink: 0;
-    }
-
-    .lightbox-modal {
-      background: #0f172a;
-      color: #fff;
-      max-width: 760px;
-      padding: 18px;
-    }
-    .lightbox-stage {
-      position: relative;
-      background: #020617;
-      border-radius: 14px;
-      min-height: 300px;
-      max-height: 65vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .lightbox-stage img {
-      max-width: 100%;
-      max-height: 65vh;
-      object-fit: contain;
-      display: block;
-    }
-    .lb-nav-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 16px;
-    }
-    .lb-nav-btn:hover { background: rgba(255,255,255,0.32); }
-    .lb-prev { left: 10px; }
-    .lb-next { right: 10px; }
-    .lb-thumbs {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-    .lb-thumbs img {
-      width: 56px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 8px;
-      cursor: pointer;
-      border: 2px solid transparent;
-      opacity: 0.72;
-    }
-    .lb-thumbs img.active {
-      border-color: #38bdf8;
-      opacity: 1;
-      transform: scale(1.05);
-    }
-    .lb-variant-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 10px;
-    }
-    .lb-var-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      cursor: pointer;
-    }
-    .lb-var-chip.active {
-      background: var(--primary);
-      border-color: #38bdf8;
-      color: #fff;
-    }
-    .lb-desc-box {
-      margin-top: 12px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: #f1f5f9;
-    }
-
-    .reviews-section { max-width: 1200px; margin: 24px auto 0; padding: 0 16px; }
-    .reviews-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-    .reviews-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .review-form {
-      background: var(--primary-light);
-      border: 1px solid #bfdbfe;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 14px;
     }
-    .review-card {
-      background: #f8fafc;
+    .logo-box {
+      background: var(--dark);
+      color: var(--white);
+      padding: 10px 22px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .logo-box small {
+      display: block;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      color: #cbd5e1;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .header-search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-search-row input {
+      width: 190px;
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      font-size: 12px;
+      border-radius: 2px;
+    }
+    .header-search-row button {
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #222;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--green);
+      color: #fff;
+    }
+    .nav-btn-admin {
+      background: var(--dark);
+      color: #fff;
+    }
+    .nav-btn-admin:hover {
+      background: #333;
+    }
+
+    /* WELCOME BAR */
+    .welcome-bar {
+      background: var(--white);
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .welcome-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1.3;
+    }
+    .welcome-title span {
+      font-weight: 400;
+      color: #444;
+    }
+    .welcome-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* MOSAIC HERO GRID */
+    .mosaic-section {
+      padding: 20px 0 10px;
+      background: var(--white);
+    }
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 175px;
+      gap: 0;
+    }
+    .mosaic-cell {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      padding: 18px;
+    }
+    .mosaic-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+    .mosaic-green { background: var(--green); }
+    .mosaic-red { background: var(--red); }
+    .mosaic-blue { background: var(--blue); }
+    .mosaic-cell h3 {
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .mosaic-cell p {
+      font-size: 11.5px;
+      opacity: 0.92;
+      max-width: 190px;
+    }
+
+    /* MAIN CATALOG LAYOUT */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      margin-top: 24px;
+      align-items: start;
+    }
+
+    /* SIDEBAR CATEGORIES */
+    .sidebar {
+      background: var(--white);
       border: 1px solid var(--border);
-      border-radius: 14px;
+    }
+    .sidebar-head {
+      padding: 12px 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .cat-list {
+      list-style: none;
+    }
+    .cat-list li {
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .cat-list button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 10px 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #444;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.15s;
+    }
+    .cat-list button:hover, .cat-list button.active {
+      color: var(--green);
+      background: #f9fdfb;
+      padding-left: 18px;
+    }
+    .cat-list button::before {
+      content: "› ";
+      margin-right: 4px;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    /* SECTION HEADERS */
+    .sec-head {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* PRODUCT GRID (3 COLUMNS LIKE TEMPLATE) */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .prod-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: 0.2s;
+    }
+    .prod-card:hover {
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+    .prod-img-wrap {
+      height: 185px;
+      background: #efefef;
+      position: relative;
+      overflow: hidden;
+    }
+    .prod-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .prod-body {
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .prod-cat {
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .prod-price {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 3px;
+    }
+    .prod-name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 5px;
+    }
+    .prod-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .prod-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-add {
+      flex: 1;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 7px 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .btn-add:hover { background: var(--green-dark); }
+    .btn-details {
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      padding: 7px 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    /* LATEST + MOST POPULAR */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 24px;
+      margin-top: 34px;
+    }
+    .latest-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .latest-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 8px;
+    }
+    .latest-card img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .latest-card h4 {
+      font-size: 11.5px;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    .latest-card p {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .popular-box {
+      background: var(--white);
+      border: 1px solid var(--border);
       padding: 14px;
     }
-    .stars { color: #f59e0b; font-size: 15px; letter-spacing: 1px; }
-    .review-author { font-weight: 700; font-size: 14px; margin-top: 6px; }
-    .review-meta { font-size: 11.5px; color: var(--muted); }
-    .review-text { font-size: 13px; color: #334155; margin-top: 8px; }
+    .popular-item {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    .popular-item:last-child { border-bottom: none; }
+    .popular-item img {
+      width: 58px;
+      height: 58px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .popular-item h5 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      color: #222;
+      margin-bottom: 2px;
+    }
+    .popular-item small {
+      font-size: 10px;
+      color: var(--muted);
+    }
 
+    /* FOOTER */
+    footer {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      margin-top: 36px;
+      padding: 18px 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* MODALS */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(0,0,0,0.6);
       display: none;
       align-items: center;
       justify-content: center;
@@ -500,247 +477,388 @@
     .modal {
       background: #fff;
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       max-height: 90vh;
       overflow-y: auto;
-      border-radius: 20px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      border-top: 4px solid var(--green);
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
       margin-bottom: 16px;
     }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-outline { background: #fff; border: 1px solid #ccc; color: #333; }
+    .btn-wa { background: #16a34a; color: #fff; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      color: #444;
+    }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      background: #fff;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+      font-family: 'Open Sans', sans-serif;
     }
-
     .tabs {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid #cbd5e1;
-      padding-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
     }
     .tab-btn {
-      width: 100%;
-      justify-content: flex-start;
-      background: #f1f5f9;
-      color: #1e293b;
-      border-radius: 999px;
-      padding: 11px 16px;
-      font-size: 14px;
+      background: #f1f1f1;
+      border: none;
+      padding: 8px 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
       font-weight: 700;
+      cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--primary);
+      background: var(--green);
       color: #fff;
     }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
-    th { background: #eff6ff; color: #0a365c; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { background: #f8f8f8; font-family: 'Montserrat', sans-serif; font-size: 11px; }
 
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat-card { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 12px; }
-    .stat-card span { font-size: 12px; color: var(--muted); }
-    .stat-card h3 { font-size: 20px; color: var(--primary); margin-top: 4px; }
-
-    .status-pending {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-block;
-    }
-    .status-completed {
-      background: #dcfce7;
-      color: #166534;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-block;
-    }
-
-    .bill-sheet {
-      border: 1px dashed #cbd5e1;
-      border-radius: 16px;
-      padding: 16px;
-      background: #f8fafc;
-    }
-    .bill-title-box {
-      text-align: center;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-    .bill-photo-preview {
-      width: 100%;
-      max-height: 440px;
-      object-fit: contain;
-      border-radius: 12px;
-      border: 1px solid #bfdbfe;
-      background: #fff;
-      display: block;
-    }
-    .bill-link-box {
-      margin-top: 12px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px;
-      word-break: break-all;
-      font-size: 12px;
-      color: #334155;
-    }
-
-    footer {
-      max-width: 1200px;
-      margin: 30px auto 0;
-      padding: 20px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
     .toast {
       position: fixed;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
+      background: var(--dark);
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
+      padding: 10px 20px;
+      font-size: 12.5px;
       display: none;
       z-index: 200;
     }
 
-    @media print {
-      body > *:not(#billModal) { display: none !important; }
-      #billModal { position: static; background: #fff; display: block !important; padding: 0; }
-      .modal { box-shadow: none; max-width: 100%; max-height: none; }
-      .no-print { display: none !important; }
+    @media (max-width: 900px) {
+      .welcome-grid, .main-layout, .bottom-grid { grid-template-columns: 1fr; }
+      .mosaic-grid { grid-template-columns: repeat(2, 1fr); }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .latest-grid { grid-template-columns: repeat(2, 1fr); }
+      .header-right { align-items: flex-start; }
+    }
+    @media (max-width: 520px) {
+      .product-grid, .latest-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <span id="topAddress">📍 Dambulla Road, Kurunegala</span>
-    <div>
-      <span id="topHours">🕒 8:30 AM - 7:30 PM</span> |
-      <a href="#" id="topWaLink" target="_blank">💬 WhatsApp Link Share</a>
-    </div>
-  </div>
-
+  <!-- HEADER -->
   <header>
-    <div class="nav-wrap">
-      <div class="brand">
-        <h1 id="shopTitle">AK Bathware and Ceramic</h1>
-        <p id="shopTagline">Floor Tiles, Wall Tiles, Bathroom Sets &amp; Bath Accessories Catalog</p>
+    <div class="container header-inner">
+      <div class="logo-box" onclick="setFilter('All')">
+        <span id="shopLogoText">AK BATHWARE</span>
+        <small>&amp; CERAMIC CATALOG</small>
       </div>
-      <div class="nav-actions">
-        <a href="#customerReviewsSection" class="btn btn-soft">⭐ Reviews (<span id="reviewCountHeader">0</span>)</a>
-        <button class="btn-wa" onclick="shareCustomerLink()">🔗 Customer Link (Share)</button>
-        <button class="btn-soft" onclick="openCart()">📋 Selected Items (<span id="cartCount">0</span>)</button>
-        <button class="btn-outline" onclick="openAdminGate()">👑 RK Admin</button>
+      <div class="header-right">
+        <div class="header-search-row">
+          <input type="text" id="searchInput" placeholder="Search tiles, brand..." oninput="renderProducts()" />
+          <button onclick="renderProducts()">Go</button>
+        </div>
+        <div class="nav-links">
+          <button class="nav-btn active" onclick="setFilter('All')">HOME</button>
+          <button class="nav-btn" onclick="openCart()">SELECTED (<span id="cartCount">0</span>)</button>
+          <button class="nav-btn" onclick="shareWhatsAppCatalog()">WHATSAPP</button>
+          <button class="nav-btn nav-btn-admin" onclick="openAdminGate()">RK ADMIN</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <div class="main-mode-bar">
-    <button class="btn-outline nav-mode-active" id="navHomeBtn" type="button" onclick="setPageView('home')">🏠 Home</button>
-    <button class="btn-outline" id="navBrandsBtn" type="button" onclick="setPageView('brands')">🏷️ Brand (<span id="brandsCountHeader">0</span>)</button>
-  </div>
-
-  <section class="brands-section" id="brandsSection" style="display:none;">
-    <div class="brands-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <h2 style="font-size:21px; color:#0a365c;">🏷️ Brands</h2>
-          <p style="font-size:13px; color:var(--muted);">
-            Tap any brand to view items on Home, or open <strong>👑 RK Admin</strong> to add/edit/delete.
-          </p>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" type="button" onclick="openAdminGate()">👑 RK Admin</button>
-          <button class="btn-outline" type="button" onclick="setPageView('home')">🏠 Home</button>
-        </div>
+  <!-- WELCOME SECTION -->
+  <section class="welcome-bar">
+    <div class="container welcome-grid">
+      <div class="welcome-title font-head">
+        WELCOME!<br />
+        <span>BRIGHT IDEAS FOR YOUR TILES!</span>
       </div>
-
-      <h4 id="brandsListHeading" style="color:#0a365c; margin:14px 0 6px;">Brands</h4>
-      <div class="brands-cards-grid" id="brandsCardsGrid"></div>
+      <div class="welcome-desc">
+        Explore our modern collection of Floor Tiles, Wall Tiles, Bathroom Sets, and Bath Accessories.
+        Select your favorite items, choose quantity or Sq. Ft, and request an instant quotation on WhatsApp.
+      </div>
     </div>
   </section>
 
-  <div id="homeContentWrapper">
-    <section class="hero">
-      <div class="hero-box">
-        <div>
-          <h2 id="heroHeading">AK Bathware and Ceramic — Catalog &amp; Quotation Request</h2>
-          <p id="heroSub">Filter by Category 1, Category 2 or Brand, tap items to select, and send for quotation.</p>
+  <!-- MOSAIC HERO GRID -->
+  <section class="mosaic-section">
+    <div class="container">
+      <div class="mosaic-grid">
+        <div class="mosaic-cell">
+          <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75" alt="Bathware" />
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="openCart()">📋 Send Selected Items</button>
-          <button class="btn-wa" onclick="shareCustomerLink()">📲 Share Catalog on WhatsApp</button>
+        <div class="mosaic-cell">
+          <img src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=600&q=75" alt="Interior" />
         </div>
-      </div>
-    </section>
+        <div class="mosaic-cell mosaic-green">
+          <h3>COMFORT</h3>
+          <p>The largest assortment of unique and affordable items for your home!</p>
+        </div>
+        <div class="mosaic-cell">
+          <img src="https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=600&q=75" alt="Tiles" />
+        </div>
 
-    <div class="controls">
-      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search catalog by item name, brand, role or category..." oninput="renderProducts()" />
-    </div>
-
-    <div class="cat-cascade-panel" id="categoryCascadePanel">
-      <div class="cat-select-card highlighted">
-        <div class="cat-select-top">
-          <span class="cat-select-title" id="homeCat1Label">CATEGORY 1</span>
-          <span class="cat-select-hint">Select</span>
+        <div class="mosaic-cell mosaic-red">
+          <h3>QUALITY</h3>
+          <p>Affordable solutions for better living. Find out the best interiors.</p>
         </div>
-        <select id="selectCat1" onchange="onCategory1Change()"></select>
-      </div>
-
-      <div class="cat-select-card">
-        <div class="cat-select-top">
-          <span class="cat-select-title" id="homeCat2Label">CATEGORY 2</span>
-          <span class="cat-select-hint">Select</span>
+        <div class="mosaic-cell">
+          <img src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=600&q=75" alt="Sink" />
         </div>
-        <select id="selectCat2" onchange="onCategory2Change()"></select>
-      </div>
-
-      <div class="cat-select-card">
-        <div class="cat-select-top">
-          <span class="cat-select-title">BRAND</span>
-          <span class="cat-select-hint">Select</span>
+        <div class="mosaic-cell">
+          <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=75" alt="Marble Tile" />
         </div>
-        <select id="selectBrandHome" onchange="onBrandHomeChange()"></select>
+        <div class="mosaic-cell mosaic-blue">
+          <h3>STYLE</h3>
+          <p>Premium porcelain, granite, marble &amp; bathware collections.</p>
+        </div>
       </div>
     </div>
+  </section>
 
-    <main class="grid" id="productGrid"></main>
+  <!-- MAIN CATALOG: SIDEBAR CATEGORIES + OUR PRODUCTS -->
+  <div class="container">
+    <div class="main-layout">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-head">CATEGORIES</div>
+        <ul class="cat-list" id="sidebarCategories"></ul>
+        <div class="sidebar-head" style="border-top:1px solid var(--border); margin-top:6px;">BRANDS</div>
+        <ul class="cat-list" id="sidebarBrands"></ul>
+      </aside>
+
+      <!-- RIGHT PRODUCTS -->
+      <section>
+        <div class="sec-head">
+          <span>OUR PRODUCTS</span>
+          <small id="activeFilterLabel" style="color:#666; font-size:11px; text-transform:none;">All Items</small>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+    </div>
+
+    <!-- LATEST + MOST POPULAR -->
+    <div class="bottom-grid">
+      <div>
+        <div class="sec-head"><span>OUR LATEST PRODUCTS</span></div>
+        <div class="latest-grid" id="latestProductsGrid"></div>
+      </div>
+      <div>
+        <div class="sec-head"><span>MOST POPULAR</span></div>
+        <div class="popular-box" id="popularProductsBox"></div>
+      </div>
+    </div>
   </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        © 2026 <strong id="footerShopName">AK Bathware and Ceramic</strong> — Dambulla Road, Kurunegala
+      </div>
+      <div>
+        Cloud Status: <strong id="cloudStatus">Connecting...</strong>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CART / SELECTION MODAL -->
+  <div class="overlay" id="cartModal">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-head">
+        <h3>Selected Items (Request Quotation)</h3>
+        <button class="btn btn-outline" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="form-grid" style="margin-top:14px;">
+        <div>
+          <label>Customer Name</label>
+          <input type="text" id="custName" placeholder="Your name" />
+        </div>
+        <div>
+          <label>WhatsApp / Phone</label>
+          <input type="text" id="custPhone" placeholder="07XXXXXXXX" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-wa" onclick="sendCartWhatsApp()">Send on WhatsApp</button>
+        <button class="btn btn-outline" onclick="closeModal('cartModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div class="overlay" id="detailsModal">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <h3 id="detTitle">Product Details</h3>
+        <button class="btn btn-outline" onclick="closeModal('detailsModal')">✕</button>
+      </div>
+      <img id="detImg" src="" style="width:100%; height:260px; object-fit:cover; margin-bottom:12px;" />
+      <p id="detMeta" style="font-size:11px; color:var(--green); font-weight:700; text-transform:uppercase; margin-bottom:6px;"></p>
+      <p id="detDesc" style="font-size:13px; color:#444; margin-bottom:14px;"></p>
+      <button class="btn btn-primary" id="detAddBtn">Add to Selected</button>
+    </div>
+  </div>
+
+  <!-- ADMIN PIN MODAL -->
+  <div class="overlay" id="pinModal">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-head">
+        <h3>RK Admin Login</h3>
+        <button class="btn btn-outline" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <label>Admin PIN (Default: 1234)</label>
+      <input type="password" id="pinInput" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyPin()" />
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="verifyPin()">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL MODAL -->
+  <div class="overlay" id="adminModal">
+    <div class="modal" style="max-width:900px;">
+      <div class="modal-head">
+        <h3>RK Admin — Manage Items, Categories &amp; Brands</h3>
+        <button class="btn btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tabItems', this)">Items</button>
+        <button class="tab-btn" onclick="switchTab('tabCategories', this)">Categories</button>
+        <button class="tab-btn" onclick="switchTab('tabBrands', this)">Brands</button>
+      </div>
+
+      <!-- ITEMS TAB -->
+      <div id="tabItems" class="tab-pane active">
+        <input type="hidden" id="editProdId" />
+        <div class="form-grid">
+          <div>
+            <label>Category 1</label>
+            <select id="pCat1"></select>
+          </div>
+          <div>
+            <label>Category 2 (Optional)</label>
+            <select id="pCat2"></select>
+          </div>
+          <div>
+            <label>Brand</label>
+            <select id="pBrand"></select>
+          </div>
+          <div>
+            <label>Item Name</label>
+            <input type="text" id="pName" placeholder="e.g. Marble Floor Tile" />
+          </div>
+          <div>
+            <label>Ref. Price (Rs.)</label>
+            <input type="number" id="pPrice" placeholder="1150" />
+          </div>
+          <div>
+            <label>Photo URL (or Upload Below)</label>
+            <input type="text" id="pImg" placeholder="https://..." />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Upload Photo from Phone/PC</label>
+          <input type="file" accept="image/*" onchange="uploadItemPhoto(this)" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Description</label>
+          <textarea id="pDesc" rows="2" placeholder="Tile finish, size, details..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="saveProduct()">Save Item</button>
+          <button class="btn btn-outline" onclick="resetProdForm()">Clear</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Brand</th>
+              <th>Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminProdTable"></tbody>
+        </table>
+      </div>
+
+      <!-- CATEGORIES TAB -->
+      <div id="tabCategories" class="tab-pane">
+        <div class="form-grid">
+          <div>
+            <label>Add New Category</label>
+            <input type="text" id="newCatInput" placeholder="e.g. Granite, Wall Tiles" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addCategory()">Add Category</button>
+        <table>
+          <thead><tr><th>Category Name</th><th>Action</th></tr></thead>
+          <tbody id="adminCatTable"></tbody>
+        </table>
+      </div>
+
+      <!-- BRANDS TAB -->
+      <div id="tabBrands" class="tab-pane">
+        <div class="form-grid">
+          <div>
+            <label>Add New Brand</label>
+            <input type="text" id="newBrandInput" placeholder="e.g. Lanka Tiles, Rocell" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addBrand()">Add Brand</button>
+        <table>
+          <thead><tr><th>Brand Name</th><th>Action</th></tr></thead>
+          <tbody id="adminBrandTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const SUPABASE_URL = 'https://cfqhmivgxwocuzfctptw.supabase.co';
@@ -749,2829 +867,399 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const STORAGE_KEY = 'ak_bathware_catalog_quotation_new_v1';
+    const STORAGE_KEY = 'ak_bathware_modern_template_v1';
     const ADMIN_PIN = '1234';
-  </script>
-
-  <div class="overlay" id="photoViewerModal" onclick="if(event.target===this) closeModal('photoViewerModal')">
-    <div class="modal lightbox-modal">
-      <div class="modal-head" style="border-bottom-color:#334155; margin-bottom:12px;">
-        <div>
-          <h3 id="lbTitle" style="font-size:16px;">Catalog Item Photo</h3>
-          <small id="lbCounter" style="color:#cbd5e1;"></small>
-        </div>
-        <button class="btn-outline" style="color:#0f172a;" onclick="closeModal('photoViewerModal')">✕ Close</button>
-      </div>
-
-      <div class="lightbox-stage">
-        <button class="lb-nav-btn lb-prev" id="lbPrevBtn" type="button" onclick="stepLightbox(-1)">‹</button>
-        <img id="lbMainImg" src="" alt="Catalog Full View" />
-        <button class="lb-nav-btn lb-next" id="lbNextBtn" type="button" onclick="stepLightbox(1)">›</button>
-      </div>
-
-      <div class="lb-thumbs" id="lbThumbs"></div>
-      <div class="lb-variant-bar" id="lbVariants"></div>
-
-      <div class="lb-desc-box" id="lbPhotoDesc"></div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
-        <div>
-          <div id="lbSubInfo" style="color:#7dd3fc; font-size:13px; font-weight:700;"></div>
-          <small style="color:#cbd5e1;">Price will be provided in your quotation after selection.</small>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-primary" id="lbAddBtn" type="button">➕ Select Item</button>
-          <button class="btn-soft" id="lbOrderBtn" type="button">📋 Select &amp; Send</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <section class="reviews-section" id="customerReviewsSection">
-    <div class="reviews-box">
-      <div class="reviews-head">
-        <div>
-          <h3>⭐ Customer Reviews &amp; Ratings</h3>
-          <p style="font-size:13px; color:var(--muted);" id="avgRatingSummary">Average Rating: 0.0 / 5 (0 reviews)</p>
-        </div>
-        <button class="btn-primary" type="button" onclick="toggleReviewForm()">✍️ Write a Review</button>
-      </div>
-
-      <div class="review-form" id="reviewFormBox" style="display:none;">
-        <h4 style="margin-bottom:10px; color:#0a365c;">Share Your Experience</h4>
-        <div class="form-grid">
-          <div>
-            <label>Your Name</label>
-            <input type="text" id="revName" placeholder="Enter your name" />
-          </div>
-          <div>
-            <label>Catalog Item (Optional)</label>
-            <select id="revProduct"></select>
-          </div>
-          <div>
-            <label>Rating</label>
-            <select id="revRating">
-              <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
-              <option value="4">⭐⭐⭐⭐ (4 - Good)</option>
-              <option value="3">⭐⭐⭐ (3 - Average)</option>
-              <option value="2">⭐⭐ (2 - Below Average)</option>
-              <option value="1">⭐ (1 - Poor)</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <label>Your Review</label>
-          <textarea id="revComment" rows="2" placeholder="Write your feedback about tile quality, bathware finish, service, or delivery..."></textarea>
-        </div>
-        <div style="margin-top:10px; display:flex; gap:8px;">
-          <button class="btn-primary" type="button" onclick="submitCustomerReview()">✅ Submit Review</button>
-          <button class="btn-outline" type="button" onclick="toggleReviewForm()">Cancel</button>
-        </div>
-      </div>
-
-      <div class="reviews-grid" id="publicReviewsGrid"></div>
-    </div>
-  </section>
-
-  <footer>
-    <div>
-      <strong id="footerShopName">AK Bathware and Ceramic</strong> — <span id="footerAddress">Dambulla Road, Kurunegala</span><br />
-      📞 <span id="footerPhone">0763339607</span>
-    </div>
-    <div>
-      ☁️ Cloud Status: <strong id="cloudStatus">Connecting Supabase...</strong>
-    </div>
-  </footer>
-
-  <div class="overlay" id="cartModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>📋 Selected Catalog Items (Send for Quotation)</h3>
-        <button class="btn-outline" onclick="closeModal('cartModal')">✕</button>
-      </div>
-      <div id="cartItems"></div>
-      <div id="cartSummary" style="margin:12px 0; font-weight:700; font-size:14px; color:#0a365c;"></div>
-      <div class="form-grid" style="margin-top:12px;">
-        <div>
-          <label>Customer Name</label>
-          <input type="text" id="custName" placeholder="Enter your name" />
-        </div>
-        <div>
-          <label>WhatsApp / Phone Number</label>
-          <input type="text" id="custPhone" placeholder="07XXXXXXXX" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <label>Delivery Address / Site Google Live Location</label>
-          <input type="text" id="custAddress" placeholder="Full delivery site address or tap Get Live Location" />
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px;">
-            <button type="button" class="btn-soft" onclick="fetchCartLiveLocation()">📍 Get Live Location</button>
-            <small id="cartLocStatus" style="color:var(--muted);"></small>
-          </div>
-        </div>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Submit Selection &amp; Request Quotation</button>
-        <button class="btn-wa" onclick="sendSelectionWhatsAppNow()">📲 Send Selection on WhatsApp (No Price)</button>
-      </div>
-      <div id="orderReceipt" style="display:none; margin-top:16px; background:#eff6ff; border:1px solid #bfdbfe; padding:14px; border-radius:12px;"></div>
-    </div>
-  </div>
-
-  <div class="overlay" id="quotationModal">
-    <div class="modal" style="max-width:760px;">
-      <div class="modal-head">
-        <h3>📝 Prepare &amp; Send Quotation</h3>
-        <button class="btn-outline" onclick="closeModal('quotationModal')">✕</button>
-      </div>
-      <div id="quotationEditorBody"></div>
-    </div>
-  </div>
-
-  <div class="overlay" id="billModal">
-    <div class="modal" style="max-width:560px;">
-      <div class="modal-head no-print">
-        <h3>🧾 Quotation Bill Photo</h3>
-        <button class="btn-outline" onclick="closeModal('billModal')">✕</button>
-      </div>
-      <div id="billContent"></div>
-      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
-        <button class="btn-primary" onclick="downloadCurrentBillPhoto()">🖼️ Download Quotation Photo</button>
-        <button class="btn-wa" id="billWaBtn" onclick="openBillInWhatsApp()">📲 Send Quotation to WhatsApp</button>
-        <button class="btn-soft" onclick="copyCurrentBillLink()">📋 Copy Short Link</button>
-        <button class="btn-outline" onclick="window.print()">🖨️ Print</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay" id="pinModal">
-    <div class="modal" style="max-width:400px;">
-      <div class="modal-head">
-        <h3>👑 RK Admin Login</h3>
-        <button class="btn-outline" onclick="closeModal('pinModal')">✕</button>
-      </div>
-      <label>RK Admin PIN / Password</label>
-      <input type="password" id="pinInput" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyPin()" />
-      <div style="margin-top:12px; display:flex; gap:8px;">
-        <button class="btn-primary" onclick="verifyPin()">Login</button>
-        <button class="btn-outline" onclick="closeModal('pinModal')">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- RK Admin Panel: Strictly ordered 1 to 10 -->
-  <div class="overlay" id="adminModal">
-    <div class="modal" style="max-width:980px;">
-      <div class="modal-head">
-        <h3>👑 RK Admin — AK Bathware and Ceramic</h3>
-        <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tabBrand', this)">🏷️ Brand</button>
-        <button class="tab-btn" onclick="switchTab('tabCategory', this)">📂 Category</button>
-        <button class="tab-btn" onclick="switchTab('tabItems', this)">🧱 Items</button>
-        <button class="tab-btn" onclick="switchTab('tabSelectedRequests', this)">🧾 Selected Requests (<span id="activeOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabQuotation', this)">📝 Quotation</button>
-        <button class="tab-btn" onclick="switchTab('tabCompletedQuotations', this)">✅ Completed Quotations (<span id="completedOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabCustomerReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
-        <button class="tab-btn" onclick="switchTab('tabShopAddressPassword', this)">🏪 Shop Address &amp; Password</button>
-        <button class="tab-btn" onclick="switchTab('tabCloudBackup', this)">☁️ Cloud &amp; Backup</button>
-      </div>
-
-      <!-- 1. BRAND -->
-      <div id="tabBrand" class="tab-pane active">
-        <div class="admin-block" id="adminBrandSection">
-          <div class="admin-block-title" id="brandFormTitle">🏷️ Brand (Name, Role &amp; Detail)</div>
-          <input type="hidden" id="editBrandId" />
-          <div class="form-grid">
-            <div>
-              <label>Name</label>
-              <input type="text" id="brandNameInput" placeholder="Brand Name" />
-            </div>
-            <div>
-              <label>Role (Scroll &amp; Select or Add New)</label>
-              <select id="brandRoleSelect" onchange="onRoleSelectChange('brandRoleSelect', 'brandNewRoleBox')"></select>
-              <div id="brandNewRoleBox" style="display:none; margin-top:6px; gap:6px; align-items:center;">
-                <input type="text" id="brandNewRoleInput" placeholder="Enter new role (e.g. Authorized Dealer)" />
-                <button type="button" class="btn-soft" onclick="addCustomRoleFromBox('brandRoleSelect', 'brandNewRoleInput', 'brandNewRoleBox')">Add</button>
-              </div>
-            </div>
-            <div>
-              <label>Detail</label>
-              <input type="text" id="brandDetailInput" placeholder="Brand Detail" />
-            </div>
-          </div>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-primary" id="saveBrandBtn" onclick="saveBrandEntry()">➕ Add Brand</button>
-            <button type="button" class="btn-outline" onclick="resetBrandForm()">Clear</button>
-          </div>
-
-          <div class="brands-cards-grid" id="adminBrandsCardsGrid"></div>
-        </div>
-      </div>
-
-      <!-- 2. CATEGORY (Only Category 1 & Category 2 boxes) -->
-      <div id="tabCategory" class="tab-pane">
-        <div class="admin-block" id="adminCategorySection">
-          <div class="admin-block-title">📂 Category (Category 1 &amp; Category 2 Only)</div>
-          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
-            <div>
-              <label>Category 1</label>
-              <input type="text" id="catSlot1Input" placeholder="Category 1" oninput="syncCategorySlotsLive()" />
-            </div>
-            <div>
-              <label>Category 2</label>
-              <input type="text" id="catSlot2Input" placeholder="Category 2" oninput="syncCategorySlotsLive()" />
-            </div>
-          </div>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-primary" onclick="saveTwoCategoriesBtn()">💾 Save Categories</button>
-            <button type="button" class="btn-danger" onclick="deleteCategorySlotByIndex(0)">🗑️ Reset Category 1</button>
-            <button type="button" class="btn-danger" onclick="deleteCategorySlotByIndex(1)">🗑️ Reset Category 2</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. ITEMS (Two Category boxes + Brand scroll dropdown + Role scroll/add dropdown) -->
-      <div id="tabItems" class="tab-pane">
-        <div class="admin-block" id="adminItemSection">
-          <div class="admin-block-title" id="formModeTitle">🧱 Items (Add / Edit / Delete)</div>
-          <input type="hidden" id="editProdId" />
-          <div class="form-grid">
-            <div>
-              <label id="itemCat1Label">Category 1</label>
-              <select id="pCat1"></select>
-            </div>
-            <div>
-              <label id="itemCat2Label">Category 2 (Optional)</label>
-              <select id="pCat2"></select>
-            </div>
-            <div>
-              <label>Brand (Scroll &amp; Select)</label>
-              <select id="pBrand" onchange="onItemBrandSelectChange()"></select>
-            </div>
-            <div>
-              <label>Role (Scroll &amp; Select or Add New)</label>
-              <select id="pRoleSelect" onchange="onRoleSelectChange('pRoleSelect', 'itemNewRoleBox')"></select>
-              <div id="itemNewRoleBox" style="display:none; margin-top:6px; gap:6px; align-items:center;">
-                <input type="text" id="itemNewRoleInput" placeholder="Enter new role (e.g. Authorized Dealer)" />
-                <button type="button" class="btn-soft" onclick="addCustomRoleFromBox('pRoleSelect', 'itemNewRoleInput', 'itemNewRoleBox')">Add</button>
-              </div>
-            </div>
-            <div>
-              <label>Item Name</label>
-              <input type="text" id="pName" placeholder="Item Name" />
-            </div>
-            <div>
-              <label>Admin Reference Company Price / MRP (Hidden from Customer)</label>
-              <input type="number" id="pCompanyPrice" placeholder="1450" />
-            </div>
-            <div>
-              <label>Admin Reference Quotation Price (Hidden from Customer)</label>
-              <input type="number" id="pOfferPrice" placeholder="1150" />
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <label>General Item Description</label>
-              <input type="text" id="pDesc" placeholder="Material, finish, size, notes..." />
-            </div>
-
-            <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
-              <label style="margin-bottom:0; font-size:13px; color:#0a365c;">📸 Item Photos, Sizes/Finishes &amp; Photo-wise Descriptions (<span id="photoSlotsCount">1</span> Photos)</label>
-              <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo</button>
-            </div>
-            <div class="photo-slots-wrapper" id="dynamicPhotoSlots"></div>
-          </div>
-
-          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="saveProduct()">💾 Save Item</button>
-            <button class="btn-soft" type="button" onclick="addPhotoSlot()">➕ Add Photo</button>
-            <button class="btn-outline" onclick="resetProdForm()">Clear</button>
-          </div>
-
-          <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
-          <table>
-            <thead>
-              <tr>
-                <th>Item, Brand &amp; Role</th>
-                <th>Category</th>
-                <th>Ref. Price</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="adminProdTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 4. SELECTED REQUESTS -->
-      <div id="tabSelectedRequests" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Customer selected requests received for quotation. Click <strong>📝 Quotation</strong> to prepare quotation.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Req. ID</th>
-              <th>Customer</th>
-              <th>Selected Items &amp; Units</th>
-              <th>Quotation Total</th>
-              <th>Status</th>
-              <th>Role Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminOrderTable"></tbody>
-        </table>
-      </div>
-
-      <!-- 5. QUOTATION -->
-      <div id="tabQuotation" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Select any active request or completed quotation below to calculate Sq.Ft ÷ Tile Size, edit pieces/prices, and generate the quotation bill photo.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Req. ID</th>
-              <th>Customer</th>
-              <th>Selected Items &amp; Units</th>
-              <th>Quotation Total</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminQuotationQueueTable"></tbody>
-        </table>
-      </div>
-
-      <!-- 6. COMPLETED QUOTATIONS -->
-      <div id="tabCompletedQuotations" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">All completed quotations are saved in Supabase Cloud &amp; shown here.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Req. ID</th>
-              <th>Customer</th>
-              <th>Selected Items &amp; Units</th>
-              <th>Quotation Total</th>
-              <th>Completed At</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminCompletedOrderTable"></tbody>
-        </table>
-      </div>
-
-      <!-- 7. CUSTOMER REVIEWS -->
-      <div id="tabCustomerReviews" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View and manage customer reviews stored in Supabase Cloud.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Customer</th>
-              <th>Rating</th>
-              <th>Catalog Item</th>
-              <th>Review</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminReviewTable"></tbody>
-        </table>
-      </div>
-
-      <!-- 8. REPORTS -->
-      <div id="tabReports" class="tab-pane">
-        <div class="stat-grid">
-          <div class="stat-card"><span>Active Selections</span><h3 id="repActiveOrders">0</h3></div>
-          <div class="stat-card"><span>Completed Quotations</span><h3 id="repCompletedOrders">0</h3></div>
-          <div class="stat-card"><span>Quoted Value</span><h3 id="repRevenue">Rs. 0</h3></div>
-          <div class="stat-card"><span>Quoted Savings</span><h3 id="repSavings">Rs. 0</h3></div>
-        </div>
-        <button class="btn-primary" onclick="downloadCSVReport()">📥 Download Excel / CSV Report</button>
-      </div>
-
-      <!-- 9. SHOP ADDRESS & PASSWORD -->
-      <div id="tabShopAddressPassword" class="tab-pane">
-        <div class="form-grid">
-          <div>
-            <label>Shop Name</label>
-            <input type="text" id="setShopName" />
-          </div>
-          <div>
-            <label>Tagline</label>
-            <input type="text" id="setTagline" />
-          </div>
-          <div>
-            <label>Shop Address</label>
-            <input type="text" id="setAddress" />
-          </div>
-          <div>
-            <label>Phone</label>
-            <input type="text" id="setPhone" />
-          </div>
-          <div>
-            <label>WhatsApp Number (9476XXXXXXX)</label>
-            <input type="text" id="setWhatsapp" />
-          </div>
-          <div>
-            <label>Currency Symbol</label>
-            <input type="text" id="setCurrency" />
-          </div>
-          <div>
-            <label>Opening Hours</label>
-            <input type="text" id="setHours" />
-          </div>
-          <div>
-            <label>New RK Admin Password / PIN</label>
-            <input type="password" id="setNewPin" placeholder="Enter new PIN to change" />
-          </div>
-        </div>
-        <button class="btn-primary" style="margin-top:14px;" onclick="saveSettings()">💾 Save Shop &amp; Password to Cloud</button>
-      </div>
-
-      <!-- 10. CLOUD & BACKUP -->
-      <div id="tabCloudBackup" class="tab-pane">
-        <p style="font-size:13.5px; margin-bottom:12px;">Connected directly to your <strong>Supabase Cloud Database</strong> (<code>products</code>, <code>orders</code>, <code>reviews</code>, <code>store_settings</code>) with local backup support.</p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="syncCloud()">🔄 Sync with Supabase Cloud</button>
-          <button class="btn-soft" onclick="exportBackup()">⬇️ Download Backup (.JSON)</button>
-          <label class="btn btn-outline" style="cursor:pointer;">
-            ⬆️ Restore Backup (.JSON)
-            <input type="file" accept=".json" onchange="importBackup(this)" style="display:none;" />
-          </label>
-          <button class="btn-wa" onclick="shareCustomerLink()">🔗 Share Customer Catalog Link</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const FALLBACK_TILE_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#eff6ff"/>
-            <stop offset="100%" stop-color="#dbeafe"/>
-          </linearGradient>
-        </defs>
-        <rect width="600" height="450" fill="url(#bg)"/>
-        <rect x="225" y="100" width="70" height="70" rx="8" fill="#0f4c81"/>
-        <rect x="305" y="100" width="70" height="70" rx="8" fill="#38bdf8"/>
-        <rect x="225" y="180" width="70" height="70" rx="8" fill="#38bdf8"/>
-        <rect x="305" y="180" width="70" height="70" rx="8" fill="#0a365c"/>
-        <text x="300" y="300" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#0a365c" text-anchor="middle">AK BATHWARE &amp; CERAMIC</text>
-        <text x="300" y="330" font-family="Arial, sans-serif" font-size="15" fill="#0f4c81" text-anchor="middle">Catalog &amp; Quotation</text>
-      </svg>
-    `);
-
-    const DEFAULT_ROLES = [
-      'Authorized Dealer',
-      'Sole Agent',
-      'Exclusive Distributor',
-      'Partner',
-      'Importer',
-      'Manufacturer',
-      'Wholesaler',
-      'Retailer'
-    ];
-
-    const DEFAULT_BRANDS = [
-      { id: 'b1', name: 'Brand 1', role: 'Authorized Dealer', detail: 'Brand 1 Details' },
-      { id: 'b2', name: 'Brand 2', role: 'Partner', detail: 'Brand 2 Details' }
-    ];
+    const WHATSAPP_NUM = '94763339607';
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=75';
 
     const DEFAULT_STATE = {
-      settings: {
-        shopName: 'AK Bathware and Ceramic',
-        tagline: 'Floor Tiles, Wall Tiles, Bathroom Sets & Bath Accessories Catalog',
-        address: 'Dambulla Road, Kurunegala',
-        phone: '0763339607',
-        whatsapp: '94763339607',
-        currency: 'Rs.',
-        hours: '8:30 AM - 7:30 PM',
-        pin: ADMIN_PIN
-      },
-      categories: ['Category 1', 'Category 2'],
-      roles: [...DEFAULT_ROLES],
-      brands: [...DEFAULT_BRANDS],
+      categories: ['Granite', 'Marble', 'Floor Tiles', 'Wall Tiles', 'Bathroom Sets', 'Bath Accessories'],
+      brands: ['Brand 1', 'Brand 2', 'Rocell', 'Lanka Tiles'],
       products: [
         {
           id: 'p1',
-          name: 'Porcelain Marble Finish Floor Tile',
-          category: 'Category 1',
-          categories: ['Category 1'],
+          name: 'Porcelain Marble Floor Tile',
+          categories: ['Marble', 'Floor Tiles'],
           brand: 'Brand 1',
-          role: 'Authorized Dealer',
-          companyPrice: 1450,
-          offerPrice: 1150,
-          desc: 'Tap photos or sizes to view size/finish description & select for quotation.',
-          images: [
-            'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75'
-          ],
-          variants: [
-            { name: '2x2 ft (60x60cm)', desc: 'High-gloss porcelain floor tile, scratch & stain resistant.', companyPrice: 1450, offerPrice: 1150, image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=75' },
-            { name: '2x4 ft (60x120cm)', desc: 'Large format luxury slab tile for living rooms & showrooms.', companyPrice: 3400, offerPrice: 2750, image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75' }
-          ]
+          price: 1150,
+          desc: 'High-gloss 2x2 porcelain marble finish tile, scratch resistant.',
+          img: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=75'
+        },
+        {
+          id: 'p2',
+          name: 'Modern Ceramic Wall Tile',
+          categories: ['Wall Tiles'],
+          brand: 'Brand 2',
+          price: 890,
+          desc: 'Waterproof glossy ceramic wall tile for bathrooms & kitchens.',
+          img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=75'
+        },
+        {
+          id: 'p3',
+          name: 'Luxury Basin & Tap Set',
+          categories: ['Bathroom Sets'],
+          brand: 'Rocell',
+          price: 18500,
+          desc: 'Premium white ceramic counter basin with chrome mixer tap.',
+          img: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=600&q=75'
         }
-      ],
-      orders: [],
-      completedOrders: [],
-      reviews: []
+      ]
     };
-
-    function normalizeImageUrl(url) {
-      if (!url) return '';
-      const u = String(url).trim();
-      const driveMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
-      if (driveMatch && driveMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
-      }
-      return u;
-    }
 
     let state = loadState();
     let cart = [];
-    let cat1Selected = 'All';
-    let cat2Selected = 'All';
-    let brandHomeSelected = 'All';
-    let currentPageView = 'home';
-    let activePhotoIdx = {};
-    let activeBillOrder = null;
-    let activeBillUrl = '';
-    let activeBillPhotoDataUrl = '';
-    let lightboxState = { prodId: null, images: [], index: 0, variants: [], selectedVariantIdx: -1 };
-    let adminPhotoSlots = [];
-
-    function getTwoCategories() {
-      const cats = Array.isArray(state.categories) ? state.categories : ['Category 1', 'Category 2'];
-      return [
-        cats[0] !== undefined ? String(cats[0]) : 'Category 1',
-        cats[1] !== undefined ? String(cats[1]) : 'Category 2'
-      ];
-    }
-
-    function getProductCategories(p) {
-      const [c1, c2] = getTwoCategories();
-      const raw = Array.isArray(p.categories) && p.categories.length
-        ? p.categories
-        : (p.category ? [p.category] : [c1]);
-      return Array.from(new Set(raw.map(x => String(x || '').trim()).filter(Boolean)));
-    }
-
-    function getAllRoles() {
-      const saved = Array.isArray(state.roles) ? state.roles : [];
-      const brandRoles = (state.brands || []).map(b => b.role).filter(Boolean);
-      const prodRoles = (state.products || []).map(p => p.role).filter(Boolean);
-      return Array.from(new Set([...DEFAULT_ROLES, ...saved, ...brandRoles, ...prodRoles]));
-    }
+    let selectedFilter = { type: 'All', value: 'All' };
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          const rawCats = Array.isArray(parsed.categories) && parsed.categories.length
-            ? parsed.categories.slice(0, 2)
-            : ['Category 1', 'Category 2'];
-          while (rawCats.length < 2) {
-            rawCats.push(`Category ${rawCats.length + 1}`);
-          }
-          parsed.categories = rawCats;
-          parsed.settings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
-          parsed.roles = Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : [...DEFAULT_ROLES];
-          parsed.brands = Array.isArray(parsed.brands)
-            ? parsed.brands.map(b => ({
-                id: b.id || ('b_' + Math.random().toString(36).slice(2, 7)),
-                name: b.name || '',
-                role: b.role || 'Authorized Dealer',
-                detail: b.detail || b.desc || ''
-              }))
-            : [...DEFAULT_BRANDS];
-          parsed.products = (parsed.products || DEFAULT_STATE.products).map(p => {
-            const catsArr = Array.isArray(p.categories) && p.categories.length
-              ? p.categories
-              : [p.category || rawCats[0] || 'Category 1'];
-            return {
-              ...p,
-              category: catsArr[0] || rawCats[0] || 'Category 1',
-              categories: catsArr,
-              brand: p.brand || '',
-              role: p.role || '',
-              images: Array.isArray(p.images) ? p.images : [],
-              variants: Array.isArray(p.variants) ? p.variants : []
-            };
-          });
-          parsed.orders = parsed.orders || [];
-          parsed.completedOrders = parsed.completedOrders || [];
-          parsed.reviews = parsed.reviews || [];
-          return parsed;
-        }
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s) return JSON.parse(s);
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('⚠️ Local storage full. Use image URLs for heavy photos.');
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
-      clearTimeout(window._soToastTimer);
-      window._soToastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.style.display = 'none', 2600);
     }
 
-    function syncRoleDropdowns() {
-      const roles = getAllRoles();
-      ['brandRoleSelect', 'pRoleSelect'].forEach(selId => {
-        const el = document.getElementById(selId);
-        if (!el) return;
-        const prev = el.value;
-        el.innerHTML = `<option value="">-- Select Role --</option>` +
-          roles.map(r => `<option value="${String(r).replace(/"/g, '&quot;')}">${r}</option>`).join('') +
-          `<option value="__ADD_NEW__">+ Add New Role...</option>`;
-        if (prev && prev !== '__ADD_NEW__' && roles.includes(prev)) {
-          el.value = prev;
-        }
-      });
-    }
-
-    function onRoleSelectChange(selectId, boxId) {
-      const sel = document.getElementById(selectId);
-      const box = document.getElementById(boxId);
-      if (!sel || !box) return;
-      if (sel.value === '__ADD_NEW__') {
-        box.style.display = 'flex';
-        const inp = box.querySelector('input');
-        if (inp) inp.focus();
-      } else {
-        box.style.display = 'none';
-      }
-    }
-
-    function addCustomRoleFromBox(selectId, inputId, boxId) {
-      const inp = document.getElementById(inputId);
-      const val = (inp?.value || '').trim();
-      if (!val) return showToast('Please enter a role name!');
-      if (!Array.isArray(state.roles)) state.roles = [...DEFAULT_ROLES];
-      if (!state.roles.some(r => r.toLowerCase() === val.toLowerCase())) {
-        state.roles.push(val);
-      }
-      saveState();
-      syncRoleDropdowns();
-      const sel = document.getElementById(selectId);
-      if (sel) sel.value = val;
-      if (inp) inp.value = '';
-      const box = document.getElementById(boxId);
-      if (box) box.style.display = 'none';
-      showToast(`✅ Role "${val}" added!`);
-    }
-
-    function setPageView(view) {
-      currentPageView = view;
-      const homeEl = document.getElementById('homeContentWrapper');
-      const brandsEl = document.getElementById('brandsSection');
-      const homeBtn = document.getElementById('navHomeBtn');
-      const brandsBtn = document.getElementById('navBrandsBtn');
-
-      if (view === 'brands') {
-        homeEl.style.display = 'none';
-        brandsEl.style.display = 'block';
-        homeBtn.classList.remove('nav-mode-active');
-        brandsBtn.classList.add('nav-mode-active');
-        renderPublicBrandsGrid();
-      } else {
-        homeEl.style.display = 'block';
-        brandsEl.style.display = 'none';
-        homeBtn.classList.add('nav-mode-active');
-        brandsBtn.classList.remove('nav-mode-active');
-      }
-    }
-
-    function saveBrandEntry() {
-      const editId = (document.getElementById('editBrandId')?.value || '').trim();
-      const name = (document.getElementById('brandNameInput')?.value || '').trim();
-      let role = (document.getElementById('brandRoleSelect')?.value || '').trim();
-      if (role === '__ADD_NEW__') {
-        role = (document.getElementById('brandNewRoleInput')?.value || '').trim();
-        if (role && !state.roles.includes(role)) state.roles.push(role);
-      }
-      const detail = (document.getElementById('brandDetailInput')?.value || '').trim();
-
-      if (!name) return showToast('Please enter Brand Name!');
-
-      if (editId) {
-        const idx = state.brands.findIndex(b => String(b.id) === editId);
-        if (idx > -1) {
-          const oldName = state.brands[idx].name;
-          state.brands[idx] = { id: editId, name, role, detail };
-          state.products.forEach(p => {
-            if (p.brand === oldName) {
-              p.brand = name;
-              if (role) p.role = role;
-            }
-          });
-        }
-        showToast(`✅ Brand "${name}" updated!`);
-      } else {
-        state.brands.unshift({
-          id: 'b_' + Date.now(),
-          name,
-          role,
-          detail
-        });
-        showToast(`✅ Brand "${name}" added!`);
-      }
-
-      saveState();
-      resetBrandForm();
-      syncRoleDropdowns();
-      syncAdminDropdowns();
-      populateHomeFilters();
-      renderAdminBrandsGrid();
-      renderPublicBrandsGrid();
-      renderProducts();
-      updateOrderBadges();
-    }
-
-    function editBrandEntry(brandId) {
-      const b = state.brands.find(x => String(x.id) === String(brandId));
-      if (!b) return;
-      syncRoleDropdowns();
-      document.getElementById('editBrandId').value = b.id;
-      document.getElementById('brandNameInput').value = b.name || '';
-      const roleSel = document.getElementById('brandRoleSelect');
-      if (roleSel) roleSel.value = b.role || '';
-      document.getElementById('brandNewRoleBox').style.display = 'none';
-      document.getElementById('brandDetailInput').value = b.detail || '';
-      document.getElementById('brandFormTitle').textContent = '🏷️ Brand (Editing)';
-      document.getElementById('saveBrandBtn').textContent = '💾 Update Brand';
-      document.getElementById('brandNameInput').focus();
-    }
-
-    function deleteBrandEntry(brandId) {
-      state.brands = state.brands.filter(b => String(b.id) !== String(brandId));
-      if (document.getElementById('editBrandId')?.value === String(brandId)) {
-        resetBrandForm();
-      }
-      saveState();
-      syncAdminDropdowns();
-      populateHomeFilters();
-      renderAdminBrandsGrid();
-      renderPublicBrandsGrid();
-      renderProducts();
-      updateOrderBadges();
-      showToast('🗑️ Brand deleted.');
-    }
-
-    function resetBrandForm() {
-      if (document.getElementById('editBrandId')) document.getElementById('editBrandId').value = '';
-      if (document.getElementById('brandNameInput')) document.getElementById('brandNameInput').value = '';
-      if (document.getElementById('brandRoleSelect')) document.getElementById('brandRoleSelect').value = '';
-      if (document.getElementById('brandNewRoleInput')) document.getElementById('brandNewRoleInput').value = '';
-      if (document.getElementById('brandNewRoleBox')) document.getElementById('brandNewRoleBox').style.display = 'none';
-      if (document.getElementById('brandDetailInput')) document.getElementById('brandDetailInput').value = '';
-      if (document.getElementById('brandFormTitle')) document.getElementById('brandFormTitle').textContent = '🏷️ Brand (Name, Role & Detail)';
-      if (document.getElementById('saveBrandBtn')) document.getElementById('saveBrandBtn').textContent = '➕ Add Brand';
-    }
-
-    function renderAdminBrandsGrid() {
-      const grid = document.getElementById('adminBrandsCardsGrid');
-      if (!grid) return;
-      const list = state.brands || [];
-      if (!list.length) {
-        grid.innerHTML = `<p style="color:var(--muted); font-size:13px;">No brands added yet.</p>`;
-        return;
-      }
-      grid.innerHTML = list.map(b => `
-        <div class="brand-directory-card">
-          <div>
-            ${b.role ? `<span class="brand-role-badge">${b.role}</span>` : ''}
-            <div style="font-size:15px; font-weight:800; color:#0a365c;">${b.name}</div>
-            <p style="font-size:12.5px; color:#475569; margin-top:4px;">${b.detail || ''}</p>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn-soft" style="padding:5px 10px; font-size:12px;" onclick="editBrandEntry('${b.id}')">Edit</button>
-            <button type="button" class="btn-danger" style="padding:5px 10px; font-size:12px;" onclick="deleteBrandEntry('${b.id}')">Delete</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderPublicBrandsGrid() {
-      const grid = document.getElementById('brandsCardsGrid');
-      const heading = document.getElementById('brandsListHeading');
-      if (!grid) return;
-      const list = state.brands || [];
-      if (heading) heading.textContent = `Brands (${list.length})`;
-      if (!list.length) {
-        grid.innerHTML = `<p style="color:var(--muted); font-size:13.5px;">No brands added yet.</p>`;
-        return;
-      }
-      grid.innerHTML = list.map(b => `
-        <div class="brand-directory-card">
-          <div>
-            ${b.role ? `<span class="brand-role-badge">${b.role}</span>` : ''}
-            <div style="font-size:16px; font-weight:800; color:#0a365c;">${b.name}</div>
-            <p style="font-size:12.5px; color:#475569; margin-top:4px;">${b.detail || ''}</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="selectBrandFromHome('${String(b.name).replace(/'/g, "\\'")}')">🧱 View Items</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function selectBrandFromHome(brandName) {
-      closeModal('adminModal');
-      setPageView('home');
-      brandHomeSelected = brandName;
-      populateHomeFilters();
-      renderProducts();
-      showToast(`🔍 Showing items for "${brandName}"`);
-    }
-
-    function syncCategoryInputsFromState() {
-      const [c1, c2] = getTwoCategories();
-      const s1 = document.getElementById('catSlot1Input');
-      const s2 = document.getElementById('catSlot2Input');
-      if (s1 && document.activeElement !== s1) s1.value = c1;
-      if (s2 && document.activeElement !== s2) s2.value = c2;
-      syncAdminDropdowns();
-      populateHomeFilters();
-    }
-
-    function syncCategorySlotsLive() {
-      const s1Val = document.getElementById('catSlot1Input')?.value ?? 'Category 1';
-      const s2Val = document.getElementById('catSlot2Input')?.value ?? 'Category 2';
-      const [old1, old2] = getTwoCategories();
-      const next1 = s1Val.trim() || 'Category 1';
-      const next2 = s2Val.trim() || 'Category 2';
-
-      state.products.forEach(p => {
-        if (p.category === old1) p.category = next1;
-        else if (p.category === old2) p.category = next2;
-        if (Array.isArray(p.categories)) {
-          p.categories = p.categories.map(c => c === old1 ? next1 : (c === old2 ? next2 : c));
-        }
-      });
-
-      state.categories = [next1, next2];
-      saveState();
-      syncAdminDropdowns();
-      populateHomeFilters();
-      renderProducts();
-      renderAdminProducts();
-    }
-
-    function saveTwoCategoriesBtn() {
-      syncCategorySlotsLive();
-      showToast('✅ Category 1 & Category 2 saved!');
-    }
-
-    function deleteCategorySlotByIndex(slotIdx) {
-      const [c1, c2] = getTwoCategories();
-      const defaultName = `Category ${slotIdx + 1}`;
-      const oldName = slotIdx === 0 ? c1 : c2;
-      const fallbackName = slotIdx === 0 ? c2 : c1;
-
-      state.products.forEach(p => {
-        if (p.category === oldName) p.category = fallbackName;
-        if (Array.isArray(p.categories)) {
-          p.categories = p.categories.map(c => c === oldName ? fallbackName : c);
-        }
-      });
-
-      const updated = [c1, c2];
-      updated[slotIdx] = defaultName;
-      state.categories = updated;
-
-      if (document.getElementById('catSlot1Input')) document.getElementById('catSlot1Input').value = updated[0];
-      if (document.getElementById('catSlot2Input')) document.getElementById('catSlot2Input').value = updated[1];
-
-      saveState();
-      syncAdminDropdowns();
-      populateHomeFilters();
-      renderProducts();
-      renderAdminProducts();
-      showToast(`🗑️ Category ${slotIdx + 1} reset to "${defaultName}".`);
-    }
-
-    function syncAdminDropdowns() {
-      const [c1, c2] = getTwoCategories();
-      const l1 = document.getElementById('itemCat1Label');
-      const l2 = document.getElementById('itemCat2Label');
-      if (l1) l1.textContent = c1 || 'Category 1';
-      if (l2) l2.textContent = `${c2 || 'Category 2'} (Optional / 2nd Box)`;
-
-      const pCat1 = document.getElementById('pCat1');
-      if (pCat1) {
-        const prev1 = pCat1.value;
-        pCat1.innerHTML = `
-          <option value="${String(c1).replace(/"/g, '&quot;')}">${c1}</option>
-          <option value="${String(c2).replace(/"/g, '&quot;')}">${c2}</option>
-        `;
-        pCat1.value = [c1, c2].includes(prev1) ? prev1 : c1;
-      }
-
-      const pCat2 = document.getElementById('pCat2');
-      if (pCat2) {
-        const prev2 = pCat2.value;
-        pCat2.innerHTML = `
-          <option value="">-- None (1 Category Only) --</option>
-          <option value="${String(c1).replace(/"/g, '&quot;')}">${c1}</option>
-          <option value="${String(c2).replace(/"/g, '&quot;')}">${c2}</option>
-        `;
-        pCat2.value = ['', c1, c2].includes(prev2) ? prev2 : '';
-      }
-
-      const pBrand = document.getElementById('pBrand');
-      if (pBrand) {
-        const prevB = pBrand.value;
-        const brandNames = Array.from(new Set([
-          ...(state.brands || []).map(b => b.name).filter(Boolean),
-          ...state.products.map(p => p.brand).filter(Boolean)
-        ]));
-        pBrand.innerHTML = `<option value="">-- Select Brand --</option>` +
-          brandNames.map(bn => `<option value="${String(bn).replace(/"/g, '&quot;')}">${bn}</option>`).join('');
-        pBrand.value = brandNames.includes(prevB) ? prevB : '';
-      }
-      syncRoleDropdowns();
-    }
-
-    function onItemBrandSelectChange() {
-      const brandName = (document.getElementById('pBrand')?.value || '').trim();
-      const brandObj = (state.brands || []).find(b => String(b.name).toLowerCase() === brandName.toLowerCase());
-      const roleSel = document.getElementById('pRoleSelect');
-      if (brandObj && brandObj.role && roleSel) {
-        syncRoleDropdowns();
-        roleSel.value = brandObj.role;
-      }
-    }
-
-    function populateHomeFilters() {
-      const [c1, c2] = getTwoCategories();
-      const l1 = document.getElementById('homeCat1Label');
-      const l2 = document.getElementById('homeCat2Label');
-      if (l1) l1.textContent = c1 || 'Category 1';
-      if (l2) l2.textContent = c2 || 'Category 2';
-
-      const sel1 = document.getElementById('selectCat1');
-      const sel2 = document.getElementById('selectCat2');
-      const selBrand = document.getElementById('selectBrandHome');
-      if (!sel1 || !sel2 || !selBrand) return;
-
-      sel1.innerHTML = `
-        <option value="All">All (${c1})</option>
-        <option value="${String(c1).replace(/"/g, '&quot;')}">${c1}</option>
-      `;
-      if (cat1Selected !== 'All' && cat1Selected !== c1) cat1Selected = 'All';
-      sel1.value = cat1Selected;
-
-      sel2.innerHTML = `
-        <option value="All">All (${c2})</option>
-        <option value="${String(c2).replace(/"/g, '&quot;')}">${c2}</option>
-      `;
-      if (cat2Selected !== 'All' && cat2Selected !== c2) cat2Selected = 'All';
-      sel2.value = cat2Selected;
-
-      const brandNames = Array.from(new Set([
-        ...(state.brands || []).map(b => b.name).filter(Boolean),
-        ...state.products.map(p => p.brand).filter(Boolean)
-      ]));
-      selBrand.innerHTML = `<option value="All">All Brands (${brandNames.length})</option>` +
-        brandNames.map(bn => `<option value="${String(bn).replace(/"/g, '&quot;')}">${bn}</option>`).join('');
-      if (brandHomeSelected !== 'All' && !brandNames.includes(brandHomeSelected)) brandHomeSelected = 'All';
-      selBrand.value = brandHomeSelected;
-    }
-
-    function onCategory1Change() {
-      cat1Selected = document.getElementById('selectCat1').value;
-      if (cat1Selected !== 'All') cat2Selected = 'All';
-      populateHomeFilters();
-      renderProducts();
-    }
-
-    function onCategory2Change() {
-      cat2Selected = document.getElementById('selectCat2').value;
-      if (cat2Selected !== 'All') cat1Selected = 'All';
-      populateHomeFilters();
-      renderProducts();
-    }
-
-    function onBrandHomeChange() {
-      brandHomeSelected = document.getElementById('selectBrandHome').value;
-      renderProducts();
-    }
-
-    function getPriceInfo(companyRaw, offerRaw) {
-      const offer = Number(offerRaw) || 0;
-      const company = Number(companyRaw) > 0 ? Number(companyRaw) : offer;
-      const saveAmt = Math.max(0, company - offer);
-      const offPct = company > offer && company > 0 ? Math.round((saveAmt / company) * 100) : 0;
-      return { company, offer, saveAmt, offPct };
-    }
-
-    function getPhotoPricing(p, imgIndex) {
-      const imgs = getProductImages(p);
-      const src = imgs[imgIndex] || imgs[0] || '';
-      const vars = Array.isArray(p.variants) ? p.variants : [];
-      const matchedVar = vars[imgIndex] || vars.find(v => normalizeImageUrl(v.image) === src) || null;
-
-      const label = matchedVar && matchedVar.name
-        ? matchedVar.name
-        : `Option ${imgIndex + 1}`;
-
-      const photoDesc = (matchedVar && String(matchedVar.desc || '').trim())
-        || String(p.desc || '').trim()
-        || `${p.name} — ${label}`;
-
-      const rawCompany = matchedVar && matchedVar.companyPrice ? matchedVar.companyPrice : p.companyPrice;
-      const rawOffer = matchedVar && matchedVar.offerPrice ? matchedVar.offerPrice : p.offerPrice;
-      const { company, offer, saveAmt, offPct } = getPriceInfo(rawCompany, rawOffer);
-
-      return { label, photoDesc, company, offer, saveAmt, offPct, matchedVar };
-    }
-
-    function initAdminPhotoSlots(slotsData = null) {
-      if (Array.isArray(slotsData) && slotsData.length > 0) {
-        adminPhotoSlots = slotsData.map(s => ({
-          img: s.img || '',
-          opt: s.opt || '',
-          desc: s.desc || '',
-          mrp: s.mrp || '',
-          off: s.off || '',
-          meta: s.img ? (String(s.img).startsWith('data:image/') ? `Uploaded (~${Math.round((s.img.length * 3) / 4 / 1024)} KB)` : 'URL Preview') : 'No photo'
-        }));
-      } else {
-        adminPhotoSlots = [
-          { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' },
-          { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' }
-        ];
-      }
-      renderAdminPhotoSlots();
-    }
-
-    function addPhotoSlot() {
-      adminPhotoSlots.push({ img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' });
-      renderAdminPhotoSlots();
-      showToast(`📸 Photo slot ${adminPhotoSlots.length} added!`);
-    }
-
-    function removePhotoSlot(index) {
-      if (adminPhotoSlots.length <= 1) {
-        adminPhotoSlots[0] = { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' };
-      } else {
-        adminPhotoSlots.splice(index, 1);
-      }
-      renderAdminPhotoSlots();
-    }
-
-    function updateSlotField(index, field, value) {
-      if (!adminPhotoSlots[index]) return;
-      adminPhotoSlots[index][field] = value;
-      if (field === 'img') {
-        const norm = normalizeImageUrl(value);
-        adminPhotoSlots[index].meta = norm
-          ? (norm.startsWith('data:image/') ? `Uploaded (~${Math.round((norm.length * 3) / 4 / 1024)} KB)` : 'URL Preview')
-          : 'No photo';
-        const prevImg = document.getElementById(`dynPrevImg_${index}`);
-        const prevMeta = document.getElementById(`dynMetaImg_${index}`);
-        if (prevImg) {
-          prevImg.onerror = () => { prevImg.onerror = null; prevImg.src = FALLBACK_TILE_IMG; };
-          prevImg.src = norm || FALLBACK_TILE_IMG;
-        }
-        if (prevMeta) prevMeta.textContent = adminPhotoSlots[index].meta;
-      }
-    }
-
-    async function uploadDynamicSlotPhoto(input, index) {
-      const file = input.files[0];
-      if (!file || !adminPhotoSlots[index]) return;
+    async function loadFromSupabase() {
+      const status = document.getElementById('cloudStatus');
+      if (!sbClient) { status.textContent = 'Local Mode'; return; }
       try {
-        const { dataUrl, kb } = await compressImageFile(file, 800, 0.78);
-        adminPhotoSlots[index].img = dataUrl;
-        adminPhotoSlots[index].meta = `Light photo (~${kb} KB)`;
-        renderAdminPhotoSlots();
-        showToast(`📸 Photo ${index + 1} ready (~${kb} KB)`);
-      } catch (err) {
-        showToast('❌ Could not process image.');
+        const { data, error } = await sbClient.from('products').select('*').order('created_at', { ascending: false });
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const cloudItems = data.map(r => ({
+            id: r.id,
+            name: r.name || 'Item',
+            categories: String(r.category || 'Floor Tiles').split(',').map(x => x.trim()).filter(Boolean),
+            brand: r.brand || 'Brand 1',
+            price: Number(r.offer_price || r.price || 0),
+            desc: r.description || '',
+            img: (Array.isArray(r.images) && r.images[0]) || r.image_url || FALLBACK_IMG
+          }));
+          const localOnly = state.products.filter(lp => !cloudItems.some(cp => String(cp.id) === String(lp.id)));
+          state.products = [...cloudItems, ...localOnly];
+          saveState();
+          renderAll();
+        }
+        status.textContent = 'Supabase Connected';
+      } catch (e) {
+        status.textContent = 'Local Cache';
       }
     }
 
-    function renderAdminPhotoSlots() {
-      const container = document.getElementById('dynamicPhotoSlots');
-      const countEl = document.getElementById('photoSlotsCount');
-      if (!container) return;
-      if (countEl) countEl.textContent = adminPhotoSlots.length;
-
-      container.innerHTML = adminPhotoSlots.map((slot, idx) => {
-        const normSrc = normalizeImageUrl(slot.img) || FALLBACK_TILE_IMG;
-        return `
-          <div class="photo-slot">
-            <div class="photo-slot-head">
-              <label style="margin-bottom:0; color:#0a365c;">Photo ${idx + 1} (URL or Light Upload)</label>
-              <button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="removePhotoSlot(${idx})">✕ Remove</button>
-            </div>
-            <input type="text" value="${String(slot.img || '').replace(/"/g, '&quot;')}" placeholder="https://..." oninput="updateSlotField(${idx}, 'img', this.value)" />
-            <input type="file" accept="image/*" onchange="uploadDynamicSlotPhoto(this, ${idx})" style="margin-top:6px;" />
-            <div class="form-grid" style="margin-top:6px; gap:6px;">
-              <input type="text" value="${String(slot.opt || '').replace(/"/g, '&quot;')}" placeholder="Size / Finish ${idx + 1}" oninput="updateSlotField(${idx}, 'opt', this.value)" />
-              <input type="number" value="${slot.mrp || ''}" placeholder="Admin Ref. MRP" oninput="updateSlotField(${idx}, 'mrp', this.value)" />
-              <input type="number" value="${slot.off || ''}" placeholder="Admin Ref. Price" oninput="updateSlotField(${idx}, 'off', this.value)" />
-              <textarea rows="2" style="grid-column: 1 / -1;" placeholder="Photo ${idx + 1} Description..." oninput="updateSlotField(${idx}, 'desc', this.value)">${String(slot.desc || '').replace(/</g, '&lt;')}</textarea>
-            </div>
-            <div class="photo-preview-row">
-              <img id="dynPrevImg_${idx}" class="photo-thumb-preview" src="${normSrc}" alt="Preview ${idx + 1}" onerror="this.onerror=null; this.src='${FALLBACK_TILE_IMG}';" />
-              <small id="dynMetaImg_${idx}" style="color:var(--muted);">${slot.meta || 'No photo'}</small>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function loadFromCloud(showMsg = false) {
-      const statusEl = document.getElementById('cloudStatus');
-      if (!sbClient) {
-        if (statusEl) statusEl.textContent = 'Local Mode (Add Supabase URL)';
-        return;
+    function setFilter(val, type = 'category') {
+      if (val === 'All') {
+        selectedFilter = { type: 'All', value: 'All' };
+      } else {
+        selectedFilter = { type, value: val };
       }
-
-      if (statusEl) statusEl.textContent = 'Syncing Supabase Cloud...';
-
-      try {
-        const [settingsRes, prodRes, ordRes, revRes] = await Promise.all([
-          sbClient.from('store_settings').select('*').eq('id', 'main').maybeSingle(),
-          sbClient.from('products').select('*').order('created_at', { ascending: false }),
-          sbClient.from('orders').select('*').order('created_at', { ascending: false }),
-          sbClient.from('reviews').select('*').order('created_at', { ascending: false })
-        ]);
-
-        if (!settingsRes.error && settingsRes.data) {
-          state.settings.pin = settingsRes.data.admin_pin || state.settings.pin || ADMIN_PIN;
-          state.settings.whatsapp = settingsRes.data.whatsapp_number || state.settings.whatsapp;
-        }
-
-        if (!prodRes.error && Array.isArray(prodRes.data) && prodRes.data.length > 0) {
-          const [c1, c2] = getTwoCategories();
-          const cloudProducts = prodRes.data.map((row, idx) => {
-            const imgs = Array.isArray(row.images) ? row.images.map(normalizeImageUrl).filter(Boolean) : [];
-            const vars = Array.isArray(row.variants) ? row.variants : [];
-            const mergedImgs = [...new Set([...imgs, ...vars.map(v => normalizeImageUrl(v.image)).filter(Boolean)])];
-            const offerPrice = Number(row.offer_price || row.price || 0);
-            const companyPrice = Number(row.company_price || row.mrp || offerPrice);
-            const rawCats = Array.isArray(row.categories) && row.categories.length
-              ? row.categories
-              : String(row.category || c1).split(',').map(s => s.trim()).filter(Boolean);
-            const validCats = rawCats.filter(x => x === c1 || x === c2);
-            const finalCats = validCats.length ? Array.from(new Set(validCats)) : [c1];
-            return {
-              id: row.id || ('sb_p_' + idx),
-              name: row.name || ('Catalog Item ' + (idx + 1)),
-              category: finalCats[0] || c1,
-              categories: finalCats,
-              brand: row.brand || '',
-              role: row.role || '',
-              companyPrice,
-              offerPrice,
-              desc: row.description || 'Catalog item from AK Bathware and Ceramic.',
-              images: mergedImgs,
-              variants: vars
-            };
-          });
-          const localOnly = state.products.filter(lp => !cloudProducts.some(cp => String(cp.id) === String(lp.id)));
-          state.products = [...cloudProducts, ...localOnly];
-        }
-
-        if (!ordRes.error && Array.isArray(ordRes.data)) {
-          const active = [];
-          const completed = [];
-          ordRes.data.forEach(o => {
-            const mapped = {
-              id: o.order_code || o.id,
-              dbId: o.id,
-              customer: o.customer_name || '',
-              phone: o.customer_phone || '',
-              address: o.customer_address || '',
-              items: Array.isArray(o.items) ? o.items : [],
-              total: Number(o.total_amount || 0),
-              savings: Number(o.discount_total || 0),
-              quoted: Number(o.total_amount || 0) > 0,
-              status: o.status || 'Pending',
-              date: o.created_at ? new Date(o.created_at).toLocaleString() : '',
-              completedAt: o.status === 'Completed' && o.created_at ? new Date(o.created_at).toLocaleString() : ''
-            };
-            if (String(o.status).toLowerCase() === 'completed') completed.push(mapped);
-            else active.push(mapped);
-          });
-          state.orders = active;
-          state.completedOrders = completed;
-        }
-
-        if (!revRes.error && Array.isArray(revRes.data)) {
-          state.reviews = revRes.data.map(r => {
-            const prodObj = state.products.find(p => String(p.id) === String(r.product_id));
-            return {
-              id: r.id,
-              name: r.customer_name || 'Customer',
-              product: prodObj ? prodObj.name : (r.product_id || 'General Store'),
-              rating: Number(r.rating) || 5,
-              comment: r.comment || '',
-              date: r.created_at ? new Date(r.created_at).toLocaleDateString() : ''
-            };
-          });
-        }
-
-        saveState();
-        renderAll();
-        if (statusEl) statusEl.textContent = `Supabase Live (${new Date().toLocaleTimeString()})`;
-        if (showMsg) showToast('✅ Synced with Supabase Cloud!');
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Supabase Sync Warning (Using Saved Cache)';
-        if (showMsg) showToast('⚠️ Could not sync with Supabase right now.');
-      }
-    }
-
-    async function syncCloud() {
-      await loadFromCloud(true);
+      renderAll();
     }
 
     function renderAll() {
-      const s = state.settings;
-      document.title = s.shopName + ' — Online Catalog & RK Admin';
-      document.getElementById('shopTitle').textContent = s.shopName;
-      document.getElementById('shopTagline').textContent = s.tagline;
-      document.getElementById('topAddress').textContent = '📍 ' + s.address;
-      document.getElementById('topHours').textContent = '🕒 ' + s.hours;
-      document.getElementById('footerShopName').textContent = s.shopName;
-      document.getElementById('footerAddress').textContent = s.address;
-      document.getElementById('footerPhone').textContent = s.phone;
-      document.getElementById('heroHeading').textContent = s.shopName + ' — Catalog & Quotation Request';
-
-      const waUrl = 'https://wa.me/' + String(s.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.origin + window.location.pathname);
-      document.getElementById('topWaLink').href = waUrl;
-
-      syncRoleDropdowns();
-      syncCategoryInputsFromState();
-      renderAdminBrandsGrid();
-      renderPublicBrandsGrid();
+      renderSidebars();
       renderProducts();
-      renderReviewProductOptions();
-      renderPublicReviews();
-      renderQuotationQueue();
-      updateOrderBadges();
-      updateCartCount();
+      renderLatestAndPopular();
+      renderAdminDropdowns();
+      renderAdminTables();
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
     }
 
-    function getProductImages(p) {
-      const varImgs = Array.isArray(p.variants) ? p.variants.map(v => normalizeImageUrl(v.image)).filter(Boolean) : [];
-      const baseImgs = Array.isArray(p.images) ? p.images.map(normalizeImageUrl).filter(Boolean) : [];
-      const merged = [...new Set([...baseImgs, ...varImgs])];
-      return merged.length ? merged : [FALLBACK_TILE_IMG];
+    function renderSidebars() {
+      const catEl = document.getElementById('sidebarCategories');
+      catEl.innerHTML = `<li><button class="${selectedFilter.type === 'All' ? 'active' : ''}" onclick="setFilter('All')">All Categories</button></li>` +
+        state.categories.map(c => `<li><button class="${selectedFilter.type === 'category' && selectedFilter.value === c ? 'active' : ''}" onclick="setFilter('${c.replace(/'/g, "\\'")}', 'category')">${c}</button></li>`).join('');
+
+      const brEl = document.getElementById('sidebarBrands');
+      brEl.innerHTML = state.brands.map(b => `<li><button class="${selectedFilter.type === 'brand' && selectedFilter.value === b ? 'active' : ''}" onclick="setFilter('${b.replace(/'/g, "\\'")}', 'brand')">${b}</button></li>`).join('');
     }
 
     function renderProducts() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const list = state.products.filter(p => {
-        const pCats = getProductCategories(p);
-        const matchCat1 = cat1Selected === 'All' || pCats.includes(cat1Selected);
-        const matchCat2 = cat2Selected === 'All' || pCats.includes(cat2Selected);
-        const matchBrand = brandHomeSelected === 'All' || String(p.brand || '').toLowerCase() === brandHomeSelected.toLowerCase();
-        const matchSearch = !q
-          || p.name.toLowerCase().includes(q)
-          || (p.desc || '').toLowerCase().includes(q)
-          || (p.brand || '').toLowerCase().includes(q)
-          || (p.role || '').toLowerCase().includes(q)
-          || pCats.join(' ').toLowerCase().includes(q);
-        return matchCat1 && matchCat2 && matchBrand && matchSearch;
+      const filtered = state.products.filter(p => {
+        const cats = p.categories || [];
+        const matchFilter = selectedFilter.type === 'All'
+          || (selectedFilter.type === 'category' && cats.includes(selectedFilter.value))
+          || (selectedFilter.type === 'brand' && p.brand === selectedFilter.value);
+        const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q) || cats.join(' ').toLowerCase().includes(q);
+        return matchFilter && matchSearch;
       });
 
+      document.getElementById('activeFilterLabel').textContent =
+        selectedFilter.type === 'All' ? `All Items (${filtered.length})` : `${selectedFilter.value} (${filtered.length})`;
+
       const grid = document.getElementById('productGrid');
-      if (!list.length) {
-        grid.innerHTML = `<p style="color:var(--muted); padding:16px;">No items found for the selected filter. Add items in RK Admin or choose "All".</p>`;
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1; color:#777; padding:20px; background:#fff; border:1px solid #e2e2e2;">No items found.</p>`;
         return;
       }
 
-      grid.innerHTML = list.map(p => {
-        const imgs = getProductImages(p);
-        const idx = Math.max(0, Math.min(activePhotoIdx[p.id] || 0, imgs.length - 1));
-        const currentImg = imgs[idx] || FALLBACK_TILE_IMG;
-        const { label, photoDesc } = getPhotoPricing(p, idx);
-        const catDisplay = getProductCategories(p).join(' • ');
-        const metaLine = [p.brand ? `Brand: ${p.brand}` : '', p.role ? `Role: ${p.role}` : ''].filter(Boolean).join(' • ');
-
-        return `
-          <div class="card">
-            <div class="img-box">
-              <button class="btn-zoom" type="button" onclick="openPhotoViewer('${p.id}', ${idx})">🔍 Open (${imgs.length})</button>
-              <img src="${currentImg}" alt="${p.name}" loading="lazy" decoding="async" onclick="openPhotoViewer('${p.id}', ${idx})" onerror="this.onerror=null; this.src='${FALLBACK_TILE_IMG}';" />
-              ${imgs.length > 1 ? `
-                <div class="thumbs">
-                  ${imgs.map((src, i) => `<img src="${src}" loading="lazy" decoding="async" class="${i === idx ? 'active' : ''}" onclick="event.stopPropagation(); setCardPhoto('${p.id}', ${i})" onerror="this.onerror=null; this.src='${FALLBACK_TILE_IMG}';" />`).join('')}
-                </div>
-              ` : ''}
-            </div>
-            <div class="card-body">
-              <span class="cat-tag">${catDisplay}${metaLine ? ` • ${metaLine}` : ''}</span>
-              <div class="card-title">${p.name}</div>
-              <div class="card-desc">${photoDesc}</div>
-              <div><span class="photo-option-label">${label}</span></div>
-              <div class="card-actions">
-                <button class="btn-primary" onclick="addToCart('${p.id}', ${idx})">➕ Select Item</button>
-                <button class="btn-soft" onclick="buyNow('${p.id}', ${idx})">📋 Select &amp; Send</button>
-              </div>
+      grid.innerHTML = filtered.map(p => `
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            <img src="${p.img || FALLBACK_IMG}" alt="${p.name}" onclick="openDetails('${p.id}')" onerror="this.src='${FALLBACK_IMG}'" />
+          </div>
+          <div class="prod-body">
+            <div class="prod-cat">${(p.categories || []).join(' • ')} ${p.brand ? `| ${p.brand}` : ''}</div>
+            <div class="prod-price">Rs. ${Number(p.price || 0).toLocaleString()}</div>
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-desc">${p.desc || 'Quality bathware & ceramic product.'}</div>
+            <div class="prod-actions">
+              <button class="btn-add" onclick="addToCart('${p.id}')">Add to Cart</button>
+              <button class="btn-details" onclick="openDetails('${p.id}')">Details</button>
             </div>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
     }
 
-    function openPhotoViewer(prodId, startIdx = 0) {
-      const p = state.products.find(x => String(x.id) === String(prodId));
-      if (!p) return;
-      const imgs = getProductImages(p);
-      const safeIdx = Math.max(0, Math.min(startIdx, imgs.length - 1));
-      const vars = Array.isArray(p.variants) ? p.variants : [];
+    function renderLatestAndPopular() {
+      const latest = state.products.slice(0, 4);
+      document.getElementById('latestProductsGrid').innerHTML = latest.map(p => `
+        <div class="latest-card">
+          <img src="${p.img || FALLBACK_IMG}" onclick="openDetails('${p.id}')" onerror="this.src='${FALLBACK_IMG}'" />
+          <h4>${p.name}</h4>
+          <p>Rs. ${Number(p.price || 0).toLocaleString()}</p>
+        </div>
+      `).join('');
 
-      lightboxState = {
-        prodId: p.id,
-        images: imgs,
-        index: safeIdx,
-        variants: vars,
-        selectedVariantIdx: safeIdx
-      };
-
-      document.getElementById('lbTitle').textContent = p.name;
-      renderLightboxStage();
-      document.getElementById('photoViewerModal').classList.add('open');
+      const pop = state.products.slice(0, 3);
+      document.getElementById('popularProductsBox').innerHTML = pop.map(p => `
+        <div class="popular-item" onclick="openDetails('${p.id}')">
+          <img src="${p.img || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" />
+          <div>
+            <h5>${p.name}</h5>
+            <small>${(p.categories || []).join(', ')} • Rs. ${Number(p.price || 0).toLocaleString()}</small>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function selectLightboxVariant(varIdx) {
-      lightboxState.selectedVariantIdx = varIdx;
-      if (varIdx >= 0 && varIdx < lightboxState.images.length) {
-        lightboxState.index = varIdx;
-        activePhotoIdx[lightboxState.prodId] = varIdx;
-        renderProducts();
-      }
-      renderLightboxStage();
-    }
-
-    function renderLightboxStage() {
-      const p = state.products.find(x => String(x.id) === String(lightboxState.prodId));
-      if (!p) return;
-      const { images, index, variants, selectedVariantIdx } = lightboxState;
-      const imgEl = document.getElementById('lbMainImg');
-      const src = images[index] || FALLBACK_TILE_IMG;
-      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = FALLBACK_TILE_IMG; };
-      imgEl.src = src;
-
-      document.getElementById('lbCounter').textContent = `Photo ${index + 1} of ${images.length}`;
-      const multi = images.length > 1;
-      document.getElementById('lbPrevBtn').style.display = multi ? 'inline-flex' : 'none';
-      document.getElementById('lbNextBtn').style.display = multi ? 'inline-flex' : 'none';
-
-      document.getElementById('lbThumbs').innerHTML = multi
-        ? images.map((u, i) => `<img src="${u}" class="${i === index ? 'active' : ''}" onclick="setLightboxIndex(${i})" onerror="this.onerror=null; this.src='${FALLBACK_TILE_IMG}';" />`).join('')
-        : '';
-
-      document.getElementById('lbVariants').innerHTML = variants.length
-        ? variants.map((v, i) => {
-            const vLabel = v.name || `Option ${i + 1}`;
-            return `<button type="button" class="lb-var-chip ${i === selectedVariantIdx ? 'active' : ''}" onclick="selectLightboxVariant(${i})">${vLabel}</button>`;
-          }).join('')
-        : '';
-
-      const activeIdx = selectedVariantIdx >= 0 ? selectedVariantIdx : index;
-      const { label, photoDesc } = getPhotoPricing(p, activeIdx);
-
-      document.getElementById('lbPhotoDesc').innerHTML = `<strong style="color:#7dd3fc;">${label} Description:</strong> ${photoDesc}`;
-      document.getElementById('lbSubInfo').textContent = `Selected Option: ${label}`;
-
-      document.getElementById('lbAddBtn').onclick = () => {
-        addToCart(p.id, activeIdx);
-        closeModal('photoViewerModal');
-      };
-      document.getElementById('lbOrderBtn').onclick = () => {
-        closeModal('photoViewerModal');
-        buyNow(p.id, activeIdx);
-      };
-    }
-
-    function setLightboxIndex(i) {
-      if (!lightboxState.images.length) return;
-      lightboxState.index = (i + lightboxState.images.length) % lightboxState.images.length;
-      lightboxState.selectedVariantIdx = lightboxState.index;
-      activePhotoIdx[lightboxState.prodId] = lightboxState.index;
-      renderProducts();
-      renderLightboxStage();
-    }
-
-    function stepLightbox(delta) {
-      setLightboxIndex(lightboxState.index + delta);
-    }
-
-    function setCardPhoto(id, idx) {
-      activePhotoIdx[id] = idx;
-      renderProducts();
-    }
-
-    function parseTileDimensionText(text) {
-      if (!text) return null;
-      const match = String(text).match(/(\d+(?:\.\d+)?)\s*[xX*\/]\s*(\d+(?:\.\d+)?)/);
-      if (!match) return null;
-      const a = parseFloat(match[1]);
-      const b = parseFloat(match[2]);
-      if (a > 0 && b > 0) {
-        return { a, b, area: a * b, label: `${a}/${b}` };
-      }
-      return null;
-    }
-
-    function getCartItemUnits(item) {
-      const mode = item.unitMode || 'qty';
-      const qty = Math.max(1, Number(item.qty) || 1);
-      const pieces = Math.max(0, Number(item.pieces) || 0);
-      const sqft = Math.max(0, Number(item.sqft) || 0);
-      const lengthVal = String(item.length || '').trim();
-      const widthVal = String(item.width || '').trim();
-
-      if (mode === 'pieces') {
-        const effectiveQty = pieces > 0 ? pieces : qty;
-        return { mode, label: `Pieces: ${pieces || qty} pcs`, effectiveQty, qty, pieces, sqft, lengthVal, widthVal };
-      }
-      if (mode === 'sqft') {
-        const dim = parseTileDimensionText(item.name);
-        const calcPcs = dim && dim.area > 0 && sqft > 0 ? Math.ceil(sqft / dim.area) : 0;
-        const effectiveQty = calcPcs > 0 ? calcPcs : (qty || 1);
-        const extraNote = calcPcs > 0 ? ` (~${calcPcs} pcs @ ${dim.label})` : '';
-        return { mode, label: `Sq. Ft: ${sqft} sq.ft${extraNote}`, effectiveQty, qty, pieces: calcPcs || pieces, sqft, lengthVal, widthVal };
-      }
-      if (mode === 'size') {
-        const a = parseFloat(lengthVal);
-        const b = parseFloat(widthVal);
-        const calcArea = (!isNaN(a) && !isNaN(b) && a > 0 && b > 0) ? (a * b) : 0;
-        const sizeSummary = `Size — L: ${lengthVal || '-'} | W: ${widthVal || '-'}` + (calcArea > 0 ? ` (${calcArea} sq.ft)` : '');
-        return { mode, label: sizeSummary, effectiveQty: qty, qty, pieces, sqft: calcArea || sqft, lengthVal, widthVal };
-      }
-      return { mode: 'qty', label: `Quantity: ${qty}`, effectiveQty: qty, qty, pieces, sqft, lengthVal, widthVal };
-    }
-
-    function addToCart(id, photoIdx = null) {
+    function openDetails(id) {
       const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
-      const idx = photoIdx !== null ? photoIdx : (activePhotoIdx[p.id] || 0);
-      const { label, company, offer } = getPhotoPricing(p, idx);
-      const itemKey = `${p.id}__${idx}`;
-      const displayName = label && !label.startsWith('Option ') ? `${p.name} (${label})` : p.name;
-
-      const existing = cart.find(i => i.key === itemKey);
-      if (existing) {
-        existing.qty = (Number(existing.qty) || 1) + 1;
-        if (existing.unitMode === 'pieces') existing.pieces = (Number(existing.pieces) || 0) + 1;
-      } else {
-        cart.push({
-          key: itemKey,
-          id: p.id,
-          name: displayName,
-          unitMode: 'qty',
-          qty: 1,
-          pieces: 1,
-          sqft: 100,
-          length: '',
-          width: '',
-          refPrice: offer,
-          refCompanyPrice: company,
-          price: 0,
-          companyPrice: 0
-        });
-      }
-      updateCartCount();
-      showToast(`📋 Selected: ${displayName}`);
+      document.getElementById('detTitle').textContent = p.name;
+      document.getElementById('detImg').src = p.img || FALLBACK_IMG;
+      document.getElementById('detMeta').textContent = `${(p.categories || []).join(' • ')} | ${p.brand || ''} | Rs. ${Number(p.price || 0).toLocaleString()}`;
+      document.getElementById('detDesc').textContent = p.desc || 'Quality product from AK Bathware and Ceramic.';
+      document.getElementById('detAddBtn').onclick = () => { addToCart(p.id); closeModal('detailsModal'); };
+      document.getElementById('detailsModal').classList.add('open');
     }
 
-    function buyNow(id, photoIdx = null) {
-      addToCart(id, photoIdx);
-      openCart();
-    }
-
-    function updateCartCount() {
-      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+    function addToCart(id) {
+      const p = state.products.find(x => String(x.id) === String(id));
+      if (!p) return;
+      const ex = cart.find(i => String(i.id) === String(id));
+      if (ex) ex.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+      showToast(`Added: ${p.name}`);
     }
 
     function openCart() {
       const box = document.getElementById('cartItems');
       if (!cart.length) {
-        box.innerHTML = '<p style="color:#64748b;">No items selected yet. Please select catalog items first.</p>';
-        document.getElementById('cartSummary').textContent = '';
+        box.innerHTML = '<p style="color:#777;">No items selected yet.</p>';
       } else {
-        box.innerHTML = cart.map(item => {
-          const mode = item.unitMode || 'qty';
-          let dynamicFieldsHtml = '';
-
-          if (mode === 'qty') {
-            dynamicFieldsHtml = `
-              <label>Quantity
-                <input type="number" min="1" value="${item.qty || 1}" oninput="updateCartItemField('${item.key}', 'qty', this.value)" />
-              </label>
-            `;
-          } else if (mode === 'pieces') {
-            dynamicFieldsHtml = `
-              <label>Pieces Count
-                <input type="number" min="1" placeholder="Enter pieces" value="${item.pieces || 1}" oninput="updateCartItemField('${item.key}', 'pieces', this.value)" />
-              </label>
-            `;
-          } else if (mode === 'sqft') {
-            dynamicFieldsHtml = `
-              <label>Square Feet (Sq. Ft)
-                <input type="number" min="1" step="any" placeholder="Enter Sq. Ft" value="${item.sqft || 100}" oninput="updateCartItemField('${item.key}', 'sqft', this.value)" />
-              </label>
-            `;
-          } else if (mode === 'size') {
-            dynamicFieldsHtml = `
-              <label>Length
-                <input type="text" placeholder="e.g. 12 ft / 360 cm" value="${String(item.length || '').replace(/"/g, '&quot;')}" oninput="updateCartItemField('${item.key}', 'length', this.value)" />
-              </label>
-              <label>Width
-                <input type="text" placeholder="e.g. 10 ft / 300 cm" value="${String(item.width || '').replace(/"/g, '&quot;')}" oninput="updateCartItemField('${item.key}', 'width', this.value)" />
-              </label>
-            `;
-          }
-
-          const unitSummary = getCartItemUnits(item).label;
-
-          return `
-            <div class="cart-item-card">
-              <div class="cart-item-top">
-                <div>
-                  <strong>${item.name}</strong><br/>
-                  <small style="color:#0f4c81; font-weight:600;">${unitSummary} • Price on Quotation</small>
-                </div>
-                <div style="display:flex; gap:6px; align-items:center;">
-                  <select style="width:auto; padding:6px 10px;" onchange="updateCartItemField('${item.key}', 'unitMode', this.value)">
-                    <option value="qty" ${mode === 'qty' ? 'selected' : ''}>Quantity</option>
-                    <option value="pieces" ${mode === 'pieces' ? 'selected' : ''}>Pieces</option>
-                    <option value="sqft" ${mode === 'sqft' ? 'selected' : ''}>Sq. Ft</option>
-                    <option value="size" ${mode === 'size' ? 'selected' : ''}>Size (Length &amp; Width)</option>
-                  </select>
-                  <button class="btn-danger" style="padding:6px 10px;" onclick="removeCartItem('${item.key}')">✕</button>
-                </div>
-              </div>
-              <div class="cart-unit-controls">${dynamicFieldsHtml}</div>
-            </div>
-          `;
-        }).join('');
-
-        document.getElementById('cartSummary').innerHTML =
-          `Total Selected Items: ${cart.length} item(s) • <span style="color:#64748b; font-weight:600;">Quotation will be sent after review</span>`;
+        box.innerHTML = `<table><thead><tr><th>Item</th><th>Qty</th><th>Action</th></tr></thead><tbody>` +
+          cart.map((i, idx) => `<tr><td>${i.name}</td><td><input type="number" min="1" value="${i.qty}" style="width:70px;" onchange="cart[${idx}].qty=Number(this.value)||1; document.getElementById('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);" /></td><td><button class="btn btn-danger" onclick="cart.splice(${idx},1); openCart(); renderAll();">Remove</button></td></tr>`).join('') +
+          `</tbody></table>`;
       }
-      document.getElementById('orderReceipt').style.display = 'none';
       document.getElementById('cartModal').classList.add('open');
     }
 
-    function updateCartItemField(key, field, val) {
-      const item = cart.find(i => i.key === key);
-      if (!item) return;
-      if (field === 'unitMode') {
-        item.unitMode = val;
-        openCart();
-        return;
-      }
-      if (field === 'qty') {
-        item.qty = Math.max(1, Number(val) || 1);
-      } else if (field === 'pieces') {
-        item.pieces = Math.max(0, Number(val) || 0);
-        if (item.pieces > 0) item.qty = item.pieces;
-      } else if (field === 'sqft') {
-        item.sqft = Math.max(0, Number(val) || 0);
-      } else if (field === 'length') {
-        item.length = val;
-      } else if (field === 'width') {
-        item.width = val;
-      }
-      updateCartCount();
-    }
-
-    function removeCartItem(key) {
-      cart = cart.filter(i => i.key !== key);
-      updateCartCount();
-      openCart();
-    }
-
-    function fetchCartLiveLocation() {
-      const status = document.getElementById('cartLocStatus');
-      if (!navigator.geolocation) {
-        status.textContent = 'GPS not supported on this device.';
-        return;
-      }
-      status.textContent = 'Fetching live location...';
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const link = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
-          const addrInput = document.getElementById('custAddress');
-          addrInput.value = addrInput.value.trim() ? `${addrInput.value.trim()} | ${link}` : link;
-          status.textContent = 'Live GPS Location attached ✅';
-        },
-        () => {
-          status.textContent = 'Location permission denied. Type address manually.';
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    }
-
-    function composeCustomerSelectionWhatsApp(customerName, customerPhone, customerAddress, itemsList, reqId = '') {
-      const itemLines = (itemsList || [])
-        .map(i => `• ${i.name} — ${i.unitDetail || `Qty: ${i.qty}`}`)
-        .join('\n');
-
-      return [
-        `*${state.settings.shopName} — CATALOG SELECTION*`,
-        reqId ? `Request ID: *${reqId}*` : '',
-        customerName ? `Customer: ${customerName}` : '',
-        customerPhone ? `Phone: ${customerPhone}` : '',
-        customerAddress ? `Address/Location: ${customerAddress}` : '',
-        `\n*Selected Items:*`,
-        itemLines,
-        `\n_Please send quotation with prices._`
-      ].filter(Boolean).join('\n');
-    }
-
-    function sendSelectionWhatsAppNow() {
-      if (!cart.length) return showToast('Please select catalog items first!');
+    function sendCartWhatsApp() {
+      if (!cart.length) return showToast('Select items first!');
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
-      const address = document.getElementById('custAddress').value.trim();
-      const waNum = String(state.settings.whatsapp || '94763339607').replace(/\D/g, '');
-      const preparedItems = cart.map(c => {
-        const u = getCartItemUnits(c);
-        return { ...c, unitDetail: u.label };
-      });
-      const msg = composeCustomerSelectionWhatsApp(name, phone, address, preparedItems);
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+      const lines = cart.map(i => `• ${i.name} × ${i.qty}`).join('\n');
+      const msg = `*AK Bathware & Ceramic - Quotation Request*\n${name ? `Name: ${name}\n` : ''}${phone ? `Phone: ${phone}\n` : ''}\n*Items:*\n${lines}`;
+      window.open(`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    async function acceptOrderOnPage() {
-      if (!cart.length) return showToast('Please select catalog items first!');
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const address = document.getElementById('custAddress').value.trim();
-      if (!name || !phone) return showToast('Please enter your name and phone number!');
-
-      const items = cart.map(c => {
-        const u = getCartItemUnits(c);
-        const dim = parseTileDimensionText(c.name);
-        return {
-          name: c.name,
-          qty: u.effectiveQty || 1,
-          unitMode: u.mode,
-          unitDetail: u.label,
-          pieces: u.pieces || u.effectiveQty || 1,
-          sqft: u.sqft || 0,
-          length: u.lengthVal || '',
-          width: u.widthVal || '',
-          tileSizePreset: dim ? `${dim.a}x${dim.b}` : '2x4',
-          customTileSize: '',
-          refPrice: Number(c.refPrice) || 0,
-          refCompanyPrice: Number(c.refCompanyPrice) || Number(c.refPrice) || 0,
-          price: 0,
-          companyPrice: 0
-        };
-      });
-
-      const order = {
-        id: 'REQ-' + Math.floor(100000 + Math.random() * 900000),
-        customer: name,
-        phone,
-        address,
-        items,
-        subtotal: 0,
-        total: 0,
-        savings: 0,
-        quoted: false,
-        status: 'Pending',
-        date: new Date().toLocaleString()
-      };
-
-      if (sbClient) {
-        const { data, error } = await sbClient.from('orders').insert([{
-          order_code: order.id,
-          customer_name: order.customer,
-          customer_phone: order.phone,
-          customer_address: order.address,
-          items: order.items,
-          subtotal: 0,
-          discount_total: 0,
-          total_amount: 0,
-          status: 'Pending'
-        }]).select().maybeSingle();
-        if (data && data.id) order.dbId = data.id;
-        if (error) showToast('⚠️ Saved locally; Supabase sync issue.');
-      }
-
-      state.orders.unshift(order);
-      saveState();
-      updateOrderBadges();
-      renderQuotationQueue();
-      cart = [];
-      updateCartCount();
-
-      const waNum = String(state.settings.whatsapp || '94763339607').replace(/\D/g, '');
-      const waMsg = composeCustomerSelectionWhatsApp(order.customer, order.phone, order.address, order.items, order.id);
-      const rec = document.getElementById('orderReceipt');
-      rec.style.display = 'block';
-      rec.innerHTML = `
-        <strong>✅ Selection Submitted for Quotation!</strong><br/>
-        Request ID: <strong>${order.id}</strong><br/>
-        <small style="color:#334155;">We received your selected items (${items.map(i => `${i.name} [${i.unitDetail}]`).join(', ')}). Your quotation with prices will be sent shortly.</small><br/>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <a class="btn btn-wa" href="https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}" target="_blank">📲 Send Selection on WhatsApp</a>
-        </div>
-      `;
-      showToast('✅ Selection submitted! Quotation will be prepared by RK Admin.');
-    }
-
-    function getQuotationPieceAreaFromRow(idx) {
-      const preset = document.getElementById(`qTileSize_${idx}`)?.value || '2x4';
-      const customWrap = document.getElementById(`qCustomSizeWrap_${idx}`);
-      if (customWrap) customWrap.style.display = preset === 'custom' ? 'block' : 'none';
-
-      let raw = preset;
-      if (preset === 'custom') {
-        raw = document.getElementById(`qCustomSize_${idx}`)?.value || '2/4';
-      }
-      const parts = String(raw).split(/[\/xX*]/).map(n => parseFloat(n.trim())).filter(n => !isNaN(n) && n > 0);
-      if (parts.length >= 2) return { area: parts[0] * parts[1], label: `${parts[0]}/${parts[1]}` };
-      if (parts.length === 1) return { area: parts[0], label: `${parts[0]}` };
-      return { area: 8, label: '2/4' };
-    }
-
-    function recalcQuotationFromSqft(idx) {
-      const sqft = parseFloat(document.getElementById(`qSqft_${idx}`)?.value) || 0;
-      const { area } = getQuotationPieceAreaFromRow(idx);
-      const exactPcs = area > 0 ? sqft / area : 0;
-      const finalPcs = sqft > 0 ? Math.max(1, Math.ceil(exactPcs)) : 1;
-      const pcsInput = document.getElementById(`qPieces_${idx}`);
-      if (pcsInput) pcsInput.value = finalPcs;
-
-      const infoEl = document.getElementById(`qCalcNote_${idx}`);
-      if (infoEl) {
-        infoEl.textContent = sqft > 0
-          ? `${sqft} ÷ ${area} = ${exactPcs.toFixed(2)} → ${finalPcs} pcs`
-          : `1 pc area: ${area} sq.ft`;
-      }
-      recalcQuotationRowTotal(idx);
-    }
-
-    function recalcQuotationFromPieces(idx) {
-      const pcs = Math.max(0, parseFloat(document.getElementById(`qPieces_${idx}`)?.value) || 0);
-      const { area } = getQuotationPieceAreaFromRow(idx);
-      const sqftInput = document.getElementById(`qSqft_${idx}`);
-      if (sqftInput && sqftInput.value !== '' && area > 0) {
-        const computedSqft = pcs * area;
-        sqftInput.value = Number(computedSqft.toFixed(2));
-      }
-      const infoEl = document.getElementById(`qCalcNote_${idx}`);
-      if (infoEl) {
-        infoEl.textContent = `Pieces: ${pcs} pcs (1 pc = ${area} sq.ft)`;
-      }
-      recalcQuotationRowTotal(idx);
-    }
-
-    function recalcQuotationRowTotal(idx) {
-      const cur = state.settings.currency || 'Rs.';
-      const pcs = parseFloat(document.getElementById(`qPieces_${idx}`)?.value) || 0;
-      const rate = parseFloat(document.getElementById(`qPrice_${idx}`)?.value) || 0;
-      const lineTotal = pcs * rate;
-      const lineEl = document.getElementById(`qLineTotal_${idx}`);
-      if (lineEl) lineEl.textContent = `${cur} ${lineTotal.toLocaleString()}`;
-      recalcQuotationTotals();
-    }
-
-    function openQuotationEditor(orderId, fromCompleted = false) {
-      const source = fromCompleted ? state.completedOrders : state.orders;
-      const order = source.find(o => o.id === orderId) || [...state.orders, ...state.completedOrders].find(o => o.id === orderId);
-      if (!order) return showToast('Selection record not found.');
-
-      const cur = state.settings.currency || 'Rs.';
-      const rowsHtml = (order.items || []).map((item, idx) => {
-        const currentPrice = Number(item.price) > 0 ? Number(item.price) : (Number(item.refPrice) || 0);
-        const currentMrp = Number(item.companyPrice) > 0 ? Number(item.companyPrice) : (Number(item.refCompanyPrice) || currentPrice);
-        const currentPieces = Number(item.pieces) > 0 ? Number(item.pieces) : (Number(item.qty) || 1);
-        const currentSqft = Number(item.sqft) > 0 ? Number(item.sqft) : '';
-        const dim = parseTileDimensionText(item.name);
-        const defaultPreset = item.tileSizePreset || (dim ? `${dim.a}x${dim.b}` : '2x4');
-        const customVal = item.customTileSize || '2/3';
-
-        return `
-          <tr>
-            <td>
-              <strong>${item.name}</strong><br/>
-              <small style="color:#0f4c81; font-weight:600;">Customer: ${item.unitDetail || `Qty: ${item.qty}`}</small>
-            </td>
-            <td>
-              <select id="qTileSize_${idx}" onchange="recalcQuotationFromSqft(${idx})" style="margin-bottom:4px;">
-                <option value="2x2" ${defaultPreset === '2x2' ? 'selected' : ''}>2/2 (4 sq.ft)</option>
-                <option value="2x4" ${defaultPreset === '2x4' ? 'selected' : ''}>2/4 (8 sq.ft)</option>
-                <option value="1x2" ${defaultPreset === '1x2' ? 'selected' : ''}>1/2 (2 sq.ft)</option>
-                <option value="custom" ${defaultPreset === 'custom' ? 'selected' : ''}>Custom (A/B)</option>
-              </select>
-              <div id="qCustomSizeWrap_${idx}" style="display:${defaultPreset === 'custom' ? 'block' : 'none'}; margin-bottom:4px;">
-                <input type="text" id="qCustomSize_${idx}" value="${customVal}" placeholder="e.g. 2/3" oninput="recalcQuotationFromSqft(${idx})" />
-              </div>
-              <input type="number" id="qSqft_${idx}" value="${currentSqft}" min="0" step="any" placeholder="Sq. Ft (optional)" oninput="recalcQuotationFromSqft(${idx})" />
-              <small id="qCalcNote_${idx}" style="display:block; color:var(--muted); margin-top:2px;"></small>
-            </td>
-            <td>
-              <input type="number" id="qPieces_${idx}" value="${currentPieces}" min="0" step="any" placeholder="Pieces" oninput="recalcQuotationFromPieces(${idx})" />
-            </td>
-            <td>
-              <input type="number" id="qPrice_${idx}" value="${currentPrice}" min="0" step="any" placeholder="Rate (${cur})" oninput="recalcQuotationRowTotal(${idx})" />
-              <input type="number" id="qMrp_${idx}" value="${currentMrp}" min="0" step="any" placeholder="MRP (${cur})" oninput="recalcQuotationTotals()" style="margin-top:4px;" />
-            </td>
-            <td style="text-align:right; font-weight:700; color:#0f4c81;" id="qLineTotal_${idx}">
-              ${cur} ${(currentPieces * currentPrice).toLocaleString()}
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('quotationEditorBody').innerHTML = `
-        <div style="margin-bottom:12px; font-size:13px; background:#eff6ff; padding:10px 12px; border-radius:12px; border:1px solid #bfdbfe;">
-          <div><strong>Request ID:</strong> ${order.id} • <strong>Customer:</strong> ${order.customer} (${order.phone})</div>
-          ${order.address ? `<div style="margin-top:4px;"><strong>Address / Location:</strong> ${order.address}</div>` : ''}
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Item &amp; Customer Selection</th>
-              <th>Tile Size &amp; Sq. Ft</th>
-              <th>Extra / Final Pieces Box</th>
-              <th>Price &amp; MRP (${cur})</th>
-              <th style="text-align:right;">Line Total</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <div id="qGrandSummary" style="margin-top:14px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:15px; font-weight:800; color:#0f4c81;"></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
-          <button class="btn-primary" type="button" onclick="saveAndOpenQuotationBill('${order.id}', ${fromCompleted})">💾 Save Quotation &amp; Generate Bill Photo</button>
-          <button class="btn-outline" type="button" onclick="closeModal('quotationModal')">Cancel</button>
-        </div>
-      `;
-
-      (order.items || []).forEach((_, idx) => {
-        const sqftVal = parseFloat(document.getElementById(`qSqft_${idx}`)?.value) || 0;
-        if (sqftVal > 0) recalcQuotationFromSqft(idx);
-        else recalcQuotationFromPieces(idx);
-      });
-      recalcQuotationTotals();
-      document.getElementById('quotationModal').classList.add('open');
-    }
-
-    function recalcQuotationTotals() {
-      const cur = state.settings.currency || 'Rs.';
-      let total = 0;
-      let subtotal = 0;
-      let i = 0;
-      while (document.getElementById(`qPrice_${i}`)) {
-        const pcs = parseFloat(document.getElementById(`qPieces_${i}`)?.value) || 0;
-        const pVal = parseFloat(document.getElementById(`qPrice_${i}`)?.value) || 0;
-        const mVal = parseFloat(document.getElementById(`qMrp_${i}`)?.value) || pVal;
-        total += pcs * pVal;
-        subtotal += pcs * Math.max(mVal, pVal);
-        i++;
-      }
-      const savings = Math.max(0, subtotal - total);
-      const sumEl = document.getElementById('qGrandSummary');
-      if (sumEl) {
-        sumEl.innerHTML = `Quotation Total: ${cur} ${total.toLocaleString()} <span style="font-size:12px; color:#15803d; font-weight:700;">(Savings vs MRP: ${cur} ${savings.toLocaleString()})</span>`;
-      }
-    }
-
-    async function saveAndOpenQuotationBill(orderId, fromCompleted = false) {
-      const source = fromCompleted ? state.completedOrders : state.orders;
-      const order = source.find(o => o.id === orderId) || [...state.orders, ...state.completedOrders].find(o => o.id === orderId);
-      if (!order) return;
-
-      let subtotal = 0;
-      let total = 0;
-      let savings = 0;
-
-      order.items = (order.items || []).map((item, idx) => {
-        const pcs = Math.max(1, parseFloat(document.getElementById(`qPieces_${idx}`)?.value) || Number(item.qty) || 1);
-        const sqft = parseFloat(document.getElementById(`qSqft_${idx}`)?.value) || 0;
-        const tileSizePreset = document.getElementById(`qTileSize_${idx}`)?.value || '2x4';
-        const customTileSize = document.getElementById(`qCustomSize_${idx}`)?.value || '';
-        const price = parseFloat(document.getElementById(`qPrice_${idx}`)?.value) || 0;
-        const companyPrice = parseFloat(document.getElementById(`qMrp_${idx}`)?.value) || price;
-
-        subtotal += pcs * Math.max(companyPrice, price);
-        total += pcs * price;
-        savings += pcs * Math.max(0, companyPrice - price);
-
-        return {
-          ...item,
-          qty: pcs,
-          pieces: pcs,
-          sqft,
-          tileSizePreset,
-          customTileSize,
-          price,
-          companyPrice
-        };
-      });
-
-      order.subtotal = subtotal;
-      order.total = total;
-      order.savings = savings;
-      order.quoted = true;
-
-      saveState();
-      renderAdminOrders();
-      renderQuotationQueue();
-      renderAdminCompletedOrders();
-      renderReports();
-
-      if (sbClient) {
-        const payload = {
-          items: order.items,
-          subtotal: order.subtotal,
-          discount_total: order.savings,
-          total_amount: order.total
-        };
-        if (order.dbId) await sbClient.from('orders').update(payload).eq('id', order.dbId);
-        else await sbClient.from('orders').update(payload).eq('order_code', order.id);
-      }
-
-      closeModal('quotationModal');
-      renderBillModal(order);
-      showToast('✅ Quotation saved & Bill Photo ready!');
-    }
-
-    function buildShortBillUrl(order) {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}?order=${encodeURIComponent(order.id)}`;
-    }
-
-    function wrapCanvasText(ctx, text, maxWidth) {
-      const words = String(text || '').split(/\s+/);
-      const lines = [];
-      let current = '';
-      for (const word of words) {
-        const testLine = current ? `${current} ${word}` : word;
-        if (ctx.measureText(testLine).width > maxWidth && current) {
-          lines.push(current);
-          current = word;
-        } else {
-          current = testLine;
-        }
-      }
-      if (current) lines.push(current);
-      return lines.length ? lines : [''];
-    }
-
-    function generateBillPhotoDataUrl(order) {
-      const s = state.settings;
-      const cur = s.currency || 'Rs.';
-      const items = order.items || [];
-      const width = 760;
-      const rowHeight = 44;
-      const height = 430 + Math.max(1, items.length) * rowHeight;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.fillStyle = '#0f4c81';
-      ctx.fillRect(0, 0, width, 112);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 26px "Segoe UI", Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(s.shopName || 'AK Bathware and Ceramic', width / 2, 46);
-
-      ctx.font = '15px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#dbeafe';
-      ctx.fillText(`${s.address || ''}  •  Tel: ${s.phone || ''}`, width / 2, 78);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#1e293b';
-      ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(`Quotation / ID: ${order.id}`, 36, 146);
-
-      ctx.textAlign = 'right';
-      ctx.font = '14px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#64748b';
-      ctx.fillText(`${order.date || ''}`, width - 36, 146);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#eff6ff';
-      ctx.fillRect(36, 162, width - 72, 86);
-      ctx.strokeStyle = '#bfdbfe';
-      ctx.strokeRect(36, 162, width - 72, 86);
-
-      ctx.fillStyle = '#0a365c';
-      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(`Customer: ${order.customer || '-'}   |   Phone: ${order.phone || '-'}`, 50, 190);
-
-      ctx.fillStyle = '#334155';
-      ctx.font = '13.5px "Segoe UI", Arial, sans-serif';
-      const addrLines = wrapCanvasText(ctx, `Address / Site Location: ${order.address || 'Pickup / Not specified'}`, width - 100);
-      ctx.fillText(addrLines[0] || '', 50, 216);
-      if (addrLines[1]) ctx.fillText(addrLines[1], 50, 236);
-
-      let y = 276;
-      ctx.fillStyle = '#0a365c';
-      ctx.fillRect(36, y, width - 72, 34);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Item Name & Pcs', 50, y + 22);
-      ctx.textAlign = 'right';
-      ctx.fillText('Quotation Amount', width - 50, y + 22);
-
-      y += 34;
-      ctx.font = '14px "Segoe UI", Arial, sans-serif';
-      items.forEach((item, idx) => {
-        const lineY = y + idx * rowHeight;
-        if (idx % 2 === 1) {
-          ctx.fillStyle = '#f1f5f9';
-          ctx.fillRect(36, lineY, width - 72, rowHeight);
-        }
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#1e293b';
-        const pcs = Number(item.qty) || 1;
-        const lineAmt = (Number(item.price) || 0) * pcs;
-        const itemText = wrapCanvasText(ctx, `${item.name}  (${pcs} pcs)`, width - 220)[0];
-        ctx.fillText(itemText, 50, lineY + 27);
-
-        ctx.textAlign = 'right';
-        ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(`${cur} ${lineAmt.toLocaleString()}`, width - 50, lineY + 27);
-        ctx.font = '14px "Segoe UI", Arial, sans-serif';
-      });
-
-      const summaryY = y + Math.max(1, items.length) * rowHeight + 16;
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.beginPath();
-      ctx.moveTo(36, summaryY);
-      ctx.lineTo(width - 36, summaryY);
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#15803d';
-      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Discount Savings:', 50, summaryY + 28);
-      ctx.textAlign = 'right';
-      ctx.fillText(`${cur} ${Number(order.savings || 0).toLocaleString()}`, width - 50, summaryY + 28);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#0f4c81';
-      ctx.font = 'bold 21px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Quotation Total:', 50, summaryY + 64);
-      ctx.textAlign = 'right';
-      ctx.fillText(`${cur} ${Number(order.total || 0).toLocaleString()}`, width - 50, summaryY + 64);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#64748b';
-      ctx.font = '13px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Thank you for choosing AK Bathware and Ceramic!', width / 2, height - 24);
-
-      return canvas.toDataURL('image/png');
-    }
-
-    function renderBillModal(order) {
-      const cur = state.settings.currency || 'Rs.';
-      const s = state.settings;
-      activeBillOrder = order;
-      activeBillUrl = buildShortBillUrl(order);
-      activeBillPhotoDataUrl = generateBillPhotoDataUrl(order);
-
-      const itemsRows = (order.items || []).map(i => {
-        const pcs = Number(i.qty) || 1;
-        const lineTotal = (Number(i.price) || 0) * pcs;
-        const mrpLine = (Number(i.companyPrice || i.price) || 0) * pcs;
-        return `
-          <tr>
-            <td><strong>${i.name}</strong><br/><small>Rate: ${cur} ${Number(i.price || 0).toLocaleString()} × ${pcs} pcs${i.sqft ? ` (${i.sqft} sq.ft)` : ''}</small></td>
-            <td style="text-align:right;">
-              <strong>${cur} ${lineTotal.toLocaleString()}</strong>
-              ${mrpLine > lineTotal ? `<br/><small style="color:#15803d;">MRP: ${cur} ${mrpLine.toLocaleString()}</small>` : ''}
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('billContent').innerHTML = `
-        <div class="bill-sheet">
-          <div style="margin-bottom:14px;">
-            <div style="font-size:12.5px; font-weight:700; color:#0a365c; margin-bottom:6px;">📸 Generated Quotation Photo:</div>
-            <img src="${activeBillPhotoDataUrl}" alt="Quotation Photo ${order.id}" class="bill-photo-preview" />
-          </div>
-
-          <div class="bill-title-box">
-            <h3 style="color:#0a365c; font-size:18px;">${s.shopName}</h3>
-            <p style="font-size:12px; color:#64748b;">${s.address} • 📞 ${s.phone}</p>
-          </div>
-          <div style="font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-            <div><strong>Quotation / ID:</strong> ${order.id}</div>
-            <div><strong>Date:</strong> ${order.date || ''}</div>
-          </div>
-          <div style="font-size:13px; margin-bottom:12px; background:#fff; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
-            <div><strong>Customer:</strong> ${order.customer || '-'}</div>
-            <div><strong>Phone:</strong> ${order.phone || '-'}</div>
-            ${order.address ? `<div><strong>Address / Site Location:</strong> ${order.address}</div>` : ''}
-          </div>
-          <table>
-            <thead>
-              <tr><th>Item</th><th style="text-align:right;">Amount</th></tr>
-            </thead>
-            <tbody>${itemsRows || '<tr><td colspan="2">Quotation items</td></tr>'}</tbody>
-          </table>
-          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #cbd5e1; font-size:14px;">
-            <div style="display:flex; justify-content:space-between; color:#15803d; font-weight:700;">
-              <span>Total Discount Savings:</span>
-              <span>${cur} ${Number(order.savings || 0).toLocaleString()}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:#0f4c81; margin-top:6px;">
-              <span>Quotation Total:</span>
-              <span>${cur} ${Number(order.total || 0).toLocaleString()}</span>
-            </div>
-          </div>
-          <div class="bill-link-box">
-            <strong>Short Quotation Link:</strong><br/>
-            <a href="${activeBillUrl}" target="_blank" style="color:#0f4c81; font-weight:600;">${activeBillUrl}</a>
-          </div>
-        </div>
-      `;
-      document.getElementById('billModal').classList.add('open');
-    }
-
-    function downloadCurrentBillPhoto() {
-      if (!activeBillPhotoDataUrl || !activeBillOrder) return;
-      const a = document.createElement('a');
-      a.href = activeBillPhotoDataUrl;
-      a.download = `${activeBillOrder.id}_AK_Bathware_Quotation.png`;
-      a.click();
-      showToast('🖼️ Quotation photo downloaded!');
-    }
-
-    function openBillById(orderId, fromCompleted = false) {
-      const source = fromCompleted ? state.completedOrders : state.orders;
-      const order = source.find(o => o.id === orderId) || [...state.orders, ...state.completedOrders].find(o => o.id === orderId);
-      if (!order) return showToast('Quotation details not found.');
-      renderBillModal(order);
-    }
-
-    function composeBillWhatsAppMessage(order, billUrl) {
-      const cur = state.settings.currency || 'Rs.';
-      const itemLines = (order.items || [])
-        .map(i => `• ${i.name} ×${i.qty} pcs = ${cur} ${(Number(i.price || 0) * Number(i.qty || 1)).toLocaleString()}`)
-        .join('\n');
-
-      return [
-        `*${state.settings.shopName} — QUOTATION*`,
-        `ID: *${order.id}*`,
-        `Customer: ${order.customer} (${order.phone})`,
-        order.address ? `Address/Location: ${order.address}` : '',
-        `\n*Quoted Items:*`,
-        itemLines,
-        `\nSavings: *${cur} ${Number(order.savings || 0).toLocaleString()}*`,
-        `Quotation Total: *${cur} ${Number(order.total || 0).toLocaleString()}*`,
-        `\nQuotation Link: ${billUrl}`
-      ].filter(Boolean).join('\n');
-    }
-
-    function openBillInWhatsApp() {
-      if (!activeBillOrder || !activeBillUrl) return;
-      if (activeBillPhotoDataUrl) {
-        const a = document.createElement('a');
-        a.href = activeBillPhotoDataUrl;
-        a.download = `${activeBillOrder.id}_AK_Bathware_Quotation.png`;
-        a.click();
-      }
-      const waNum = String(state.settings.whatsapp || '94763339607').replace(/\D/g, '');
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(composeBillWhatsAppMessage(activeBillOrder, activeBillUrl))}`, '_blank');
-    }
-
-    function copyCurrentBillLink() {
-      if (!activeBillUrl) return;
-      if (navigator.clipboard) navigator.clipboard.writeText(activeBillUrl);
-      showToast('📋 Short quotation link copied!');
-    }
-
-    async function completeOrder(orderId) {
-      const idx = state.orders.findIndex(o => o.id === orderId);
-      if (idx === -1) return;
-      const [order] = state.orders.splice(idx, 1);
-      order.status = 'Completed';
-      order.completedAt = new Date().toLocaleString();
-      state.completedOrders.unshift(order);
-      saveState();
-      renderAdminOrders();
-      renderQuotationQueue();
-      renderAdminCompletedOrders();
-      renderReports();
-      updateOrderBadges();
-
-      if (sbClient) {
-        if (order.dbId) await sbClient.from('orders').update({ status: 'Completed' }).eq('id', order.dbId);
-        else await sbClient.from('orders').update({ status: 'Completed' }).eq('order_code', order.id);
-      }
-      showToast(`✅ Quotation ${order.id} marked Completed!`);
-    }
-
-    async function reopenOrder(orderId) {
-      const idx = state.completedOrders.findIndex(o => o.id === orderId);
-      if (idx === -1) return;
-      const [order] = state.completedOrders.splice(idx, 1);
-      order.status = 'Pending';
-      delete order.completedAt;
-      state.orders.unshift(order);
-      saveState();
-      renderAdminOrders();
-      renderQuotationQueue();
-      renderAdminCompletedOrders();
-      renderReports();
-      updateOrderBadges();
-
-      if (sbClient) {
-        if (order.dbId) await sbClient.from('orders').update({ status: 'Pending' }).eq('id', order.dbId);
-        else await sbClient.from('orders').update({ status: 'Pending' }).eq('order_code', order.id);
-      }
-      showToast(`↩️ Request ${order.id} moved back to Active Requests.`);
-    }
-
-    function updateOrderBadges() {
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setTxt('activeOrderBadge', state.orders.length);
-      setTxt('completedOrderBadge', state.completedOrders.length);
-      setTxt('reviewAdminBadge', state.reviews.length);
-      setTxt('reviewCountHeader', state.reviews.length);
-      setTxt('brandsCountHeader', (state.brands || []).length);
-    }
-
-    function toggleReviewForm() {
-      const box = document.getElementById('reviewFormBox');
-      const isOpen = box.style.display === 'block';
-      box.style.display = isOpen ? 'none' : 'block';
-      if (!isOpen) renderReviewProductOptions();
-    }
-
-    function renderReviewProductOptions() {
-      const sel = document.getElementById('revProduct');
-      if (!sel) return;
-      sel.innerHTML = `<option value="general">General Catalog Experience</option>` +
-        state.products.map(p => `<option value="${String(p.id).replace(/"/g, '&quot;')}">${p.name}</option>`).join('');
-    }
-
-    async function submitCustomerReview() {
-      const name = document.getElementById('revName').value.trim();
-      const productId = document.getElementById('revProduct').value || 'general';
-      const rating = Number(document.getElementById('revRating').value) || 5;
-      const comment = document.getElementById('revComment').value.trim();
-      if (!name || !comment) return showToast('Please enter your name and review comment!');
-
-      const prodObj = state.products.find(p => String(p.id) === String(productId));
-      const review = {
-        id: 'rev_' + Date.now(),
-        productId,
-        name,
-        product: prodObj ? prodObj.name : 'General Catalog Experience',
-        rating,
-        comment,
-        date: new Date().toLocaleDateString()
-      };
-
-      if (sbClient) {
-        const { data } = await sbClient.from('reviews').insert([{
-          product_id: String(productId),
-          customer_name: name,
-          rating,
-          comment
-        }]).select().maybeSingle();
-        if (data && data.id) review.id = data.id;
-      }
-
-      state.reviews.unshift(review);
-      saveState();
-      document.getElementById('revName').value = '';
-      document.getElementById('revComment').value = '';
-      document.getElementById('revRating').value = '5';
-      document.getElementById('reviewFormBox').style.display = 'none';
-      renderPublicReviews();
-      renderAdminReviews();
-      updateOrderBadges();
-      showToast('⭐ Review submitted!');
-    }
-
-    function renderPublicReviews() {
-      const grid = document.getElementById('publicReviewsGrid');
-      const summary = document.getElementById('avgRatingSummary');
-      if (!grid || !summary) return;
-      const list = state.reviews || [];
-      if (!list.length) {
-        summary.textContent = 'Average Rating: 0.0 / 5 (0 reviews)';
-        grid.innerHTML = '<p style="color:var(--muted); font-size:13.5px;">No reviews yet. Be the first customer to leave a review!</p>';
-        return;
-      }
-      const avg = (list.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / list.length).toFixed(1);
-      summary.textContent = `Average Rating: ${avg} / 5 (${list.length} ${list.length === 1 ? 'review' : 'reviews'})`;
-      grid.innerHTML = list.map(r => {
-        const stars = '★'.repeat(Number(r.rating) || 5) + '☆'.repeat(Math.max(0, 5 - (Number(r.rating) || 5)));
-        return `
-          <div class="review-card">
-            <div class="stars">${stars}</div>
-            <div class="review-author">${r.name}</div>
-            <div class="review-meta">${r.product || 'General'} • ${r.date}</div>
-            <div class="review-text">${r.comment}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderAdminReviews() {
-      const tbody = document.getElementById('adminReviewTable');
-      if (!tbody) return;
-      tbody.innerHTML = state.reviews.length ? state.reviews.map(r => `
-        <tr>
-          <td><strong>${r.name}</strong><br/><small>${r.date}</small></td>
-          <td><span class="stars">${'★'.repeat(Number(r.rating) || 5)}</span> (${r.rating}/5)</td>
-          <td>${r.product || 'General'}</td>
-          <td>${r.comment}</td>
-          <td><button class="btn-danger" onclick="deleteReview('${r.id}')">Delete</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="5">No customer reviews yet.</td></tr>';
-    }
-
-    async function deleteReview(id) {
-      state.reviews = state.reviews.filter(r => String(r.id) !== String(id));
-      saveState();
-      if (sbClient) await sbClient.from('reviews').delete().eq('id', id);
-      renderPublicReviews();
-      renderAdminReviews();
-      updateOrderBadges();
-      showToast('🗑️ Review deleted.');
-    }
-
-    function shareCustomerLink() {
-      const base = window.location.origin + window.location.pathname;
-      if (navigator.clipboard) navigator.clipboard.writeText(base);
-      const waNum = String(state.settings.whatsapp || '').replace(/\D/g, '');
-      showToast('🔗 Short catalog link copied! Opening WhatsApp...');
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(base)}`, '_blank');
+    function shareWhatsAppCatalog() {
+      window.open(`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(window.location.href)}`, '_blank');
     }
 
     function openAdminGate() {
       document.getElementById('pinInput').value = '';
       document.getElementById('pinModal').classList.add('open');
-      setTimeout(() => document.getElementById('pinInput').focus(), 100);
     }
 
     function verifyPin() {
-      const val = document.getElementById('pinInput').value.trim();
-      const savedPin = String((state.settings && state.settings.pin) || ADMIN_PIN).trim();
-      if (!val || val !== savedPin) return showToast('❌ Invalid PIN!');
-      document.getElementById('pinInput').value = '';
+      if (document.getElementById('pinInput').value.trim() !== ADMIN_PIN) return showToast('Invalid PIN!');
       closeModal('pinModal');
-      openAdminPanel();
-    }
-
-    function openAdminPanel() {
-      if (!adminPhotoSlots.length) initAdminPhotoSlots();
-      syncRoleDropdowns();
-      syncCategoryInputsFromState();
-      renderAdminBrandsGrid();
-      renderAdminProducts();
-      renderAdminOrders();
-      renderQuotationQueue();
-      renderAdminCompletedOrders();
-      renderAdminReviews();
-      renderReports();
-      loadSettingsForm();
-      updateOrderBadges();
       document.getElementById('adminModal').classList.add('open');
     }
 
-    function switchTab(tabId, btn) {
+    function switchTab(id, btn) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
+      document.getElementById(id).classList.add('active');
       btn.classList.add('active');
     }
 
-    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            const compressed = canvas.toDataURL('image/jpeg', quality);
-            const kb = Math.round((compressed.length * 3) / 4 / 1024);
-            resolve({ dataUrl: compressed, kb });
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    function renderAdminDropdowns() {
+      const catOpts = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('pCat1').innerHTML = catOpts;
+      document.getElementById('pCat2').innerHTML = `<option value="">-- None --</option>` + catOpts;
+      document.getElementById('pBrand').innerHTML = state.brands.map(b => `<option value="${b}">${b}</option>`).join('');
+    }
+
+    function uploadItemPhoto(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('pImg').value = e.target.result;
+        showToast('Photo loaded!');
+      };
+      reader.readAsDataURL(file);
     }
 
     async function saveProduct() {
       const id = document.getElementById('editProdId').value;
       const name = document.getElementById('pName').value.trim();
-      const [c1] = getTwoCategories();
-      const catVal1 = (document.getElementById('pCat1')?.value || '').trim();
-      const catVal2 = (document.getElementById('pCat2')?.value || '').trim();
-      const selectedCats = Array.from(new Set([catVal1 || c1 || 'Category 1', catVal2].filter(Boolean)));
-      const primaryCategory = selectedCats[0] || c1 || 'Category 1';
-
-      const brand = (document.getElementById('pBrand').value || '').trim();
-      let role = (document.getElementById('pRoleSelect')?.value || '').trim();
-      if (role === '__ADD_NEW__') {
-        role = (document.getElementById('itemNewRoleInput')?.value || '').trim();
-        if (role && !state.roles.includes(role)) state.roles.push(role);
-      }
-      if (!role && brand) {
-        const brandObj = state.brands.find(b => String(b.name).toLowerCase() === brand.toLowerCase());
-        role = brandObj ? (brandObj.role || '') : '';
-      }
-      const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
-      const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
+      const c1 = document.getElementById('pCat1').value;
+      const c2 = document.getElementById('pCat2').value;
+      const categories = Array.from(new Set([c1, c2].filter(Boolean)));
+      const brand = document.getElementById('pBrand').value;
+      const price = Number(document.getElementById('pPrice').value) || 0;
+      const img = document.getElementById('pImg').value.trim() || FALLBACK_IMG;
       const desc = document.getElementById('pDesc').value.trim();
 
-      const cleanedSlots = adminPhotoSlots.map(s => ({
-        img: normalizeImageUrl(String(s.img || '').trim()),
-        opt: String(s.opt || '').trim(),
-        desc: String(s.desc || '').trim(),
-        mrp: Number(s.mrp) || 0,
-        off: Number(s.off) || 0
-      }));
+      if (!name) return showToast('Enter item name!');
 
-      const images = cleanedSlots.map(s => s.img).filter(Boolean);
-      const variants = cleanedSlots
-        .filter(s => s.img || s.opt || s.desc || s.off > 0 || s.mrp > 0)
-        .map((s, idx) => ({
-          name: s.opt || `Option ${idx + 1}`,
-          desc: s.desc || desc || '',
-          companyPrice: s.mrp || companyPrice || s.off || offerPrice,
-          offerPrice: s.off || offerPrice || s.mrp,
-          image: s.img || images[0] || ''
-        }));
+      const item = { id: id || ('p_' + Date.now()), name, categories, brand, price, img, desc };
 
-      const finalOffer = offerPrice || (variants[0] && variants[0].offerPrice) || 0;
-      const finalCompany = companyPrice || (variants[0] && variants[0].companyPrice) || finalOffer;
-      const finalDesc = desc || (variants.find(v => v.desc) && variants.find(v => v.desc).desc) || '';
-
-      if (!name) return showToast('Please enter item name!');
-
-      const prodObj = {
-        id: id || ('p_' + Date.now()),
-        name,
-        category: primaryCategory,
-        categories: selectedCats,
-        brand,
-        role,
-        companyPrice: finalCompany,
-        offerPrice: finalOffer,
-        desc: finalDesc,
-        images,
-        variants
-      };
-
-      let cloudSynced = false;
       if (sbClient) {
         const dbPayload = {
-          name: prodObj.name,
-          category: prodObj.category,
-          company_price: prodObj.companyPrice,
-          offer_price: prodObj.offerPrice,
-          price: prodObj.offerPrice,
-          description: prodObj.desc,
-          image_url: prodObj.images[0] || '',
-          images: prodObj.images,
-          variants: prodObj.variants
+          name,
+          category: categories.join(', '),
+          offer_price: price,
+          price,
+          description: desc,
+          image_url: img,
+          images: [img]
         };
         if (id && !String(id).startsWith('p_')) {
           const { error } = await sbClient.from('products').update(dbPayload).eq('id', id);
-          if (error) {
-            showToast('⚠️ Saved locally (Supabase policy: ' + error.message + ')');
-          } else {
-            cloudSynced = true;
-          }
+          if (error) showToast('Saved locally (Check Supabase policy)');
         } else {
           const { data, error } = await sbClient.from('products').insert([dbPayload]).select().maybeSingle();
-          if (error) {
-            showToast('⚠️ Saved locally (Supabase policy: ' + error.message + ')');
-          } else {
-            if (data && data.id) prodObj.id = data.id;
-            cloudSynced = true;
-          }
+          if (data && data.id) item.id = data.id;
+          if (error) showToast('Saved locally (Check Supabase policy)');
         }
       }
 
       if (id) {
-        const idx = state.products.findIndex(p => String(p.id) === String(id));
-        if (idx > -1) state.products[idx] = { ...state.products[idx], ...prodObj };
+        const idx = state.products.findIndex(x => String(x.id) === String(id));
+        if (idx > -1) state.products[idx] = item;
       } else {
-        state.products.unshift(prodObj);
+        state.products.unshift(item);
       }
 
       saveState();
       resetProdForm();
       renderAll();
-      renderAdminProducts();
-      renderReports();
-      if (cloudSynced || !sbClient) {
-        showToast('✅ Item saved!');
-      }
+      showToast('Item saved & added to catalog!');
     }
 
     function editProduct(id) {
       const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
-      const [c1, c2] = getTwoCategories();
-      const pCats = getProductCategories(p);
-      syncAdminDropdowns();
       document.getElementById('editProdId').value = p.id;
-      const firstCat = pCats[0] || p.category;
-      const secondCat = pCats.find(c => c !== firstCat) || '';
-      document.getElementById('pCat1').value = (firstCat === c1 || firstCat === c2) ? firstCat : c1;
-      document.getElementById('pCat2').value = (secondCat === c1 || secondCat === c2) ? secondCat : '';
-      document.getElementById('pBrand').value = p.brand || '';
-      const roleSel = document.getElementById('pRoleSelect');
-      if (roleSel) roleSel.value = p.role || '';
-      document.getElementById('itemNewRoleBox').style.display = 'none';
       document.getElementById('pName').value = p.name;
-      document.getElementById('pCompanyPrice').value = p.companyPrice;
-      document.getElementById('pOfferPrice').value = p.offerPrice;
+      document.getElementById('pCat1').value = (p.categories && p.categories[0]) || state.categories[0];
+      document.getElementById('pCat2').value = (p.categories && p.categories[1]) || '';
+      document.getElementById('pBrand').value = p.brand || state.brands[0];
+      document.getElementById('pPrice').value = p.price;
+      document.getElementById('pImg').value = p.img || '';
       document.getElementById('pDesc').value = p.desc || '';
-
-      const imgs = p.images || [];
-      const vars = p.variants || [];
-      const maxLen = Math.max(2, imgs.length, vars.length);
-      const slots = [];
-      for (let i = 0; i < maxLen; i++) {
-        slots.push({
-          img: imgs[i] || (vars[i] && vars[i].image) || '',
-          opt: (vars[i] && vars[i].name) || '',
-          desc: (vars[i] && vars[i].desc) || '',
-          mrp: (vars[i] && vars[i].companyPrice) || '',
-          off: (vars[i] && vars[i].offerPrice) || ''
-        });
-      }
-      initAdminPhotoSlots(slots);
-      document.getElementById('pName').focus();
     }
 
     async function deleteProduct(id) {
-      state.products = state.products.filter(p => String(p.id) !== String(id));
+      state.products = state.products.filter(x => String(x.id) !== String(id));
       saveState();
       if (sbClient && !String(id).startsWith('p_')) {
         await sbClient.from('products').delete().eq('id', id);
       }
       renderAll();
-      renderAdminProducts();
-      showToast('🗑️ Item deleted!');
+      showToast('Deleted!');
     }
 
     function resetProdForm() {
-      const [c1] = getTwoCategories();
-      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc', 'itemNewRoleInput'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      if (document.getElementById('pCat1')) document.getElementById('pCat1').value = c1 || 'Category 1';
-      if (document.getElementById('pCat2')) document.getElementById('pCat2').value = '';
-      if (document.getElementById('pBrand')) document.getElementById('pBrand').value = '';
-      if (document.getElementById('pRoleSelect')) document.getElementById('pRoleSelect').value = '';
-      if (document.getElementById('itemNewRoleBox')) document.getElementById('itemNewRoleBox').style.display = 'none';
-      initAdminPhotoSlots();
+      ['editProdId', 'pName', 'pPrice', 'pImg', 'pDesc'].forEach(i => document.getElementById(i).value = '');
     }
 
-    function renderAdminProducts() {
-      const cur = state.settings.currency || 'Rs.';
+    function addCategory() {
+      const val = document.getElementById('newCatInput').value.trim();
+      if (!val || state.categories.includes(val)) return;
+      state.categories.push(val);
+      document.getElementById('newCatInput').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function deleteCategory(c) {
+      state.categories = state.categories.filter(x => x !== c);
+      saveState();
+      renderAll();
+    }
+
+    function addBrand() {
+      const val = document.getElementById('newBrandInput').value.trim();
+      if (!val || state.brands.includes(val)) return;
+      state.brands.push(val);
+      document.getElementById('newBrandInput').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function deleteBrand(b) {
+      state.brands = state.brands.filter(x => x !== b);
+      saveState();
+      renderAll();
+    }
+
+    function renderAdminTables() {
       document.getElementById('adminProdTable').innerHTML = state.products.map(p => `
         <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${(p.categories || []).join(', ')}</td>
+          <td>${p.brand || '-'}</td>
+          <td>Rs. ${Number(p.price || 0).toLocaleString()}</td>
           <td>
-            <strong>${p.name}</strong><br/>
-            <small>${p.brand ? `Brand: ${p.brand}` : 'No Brand'}${p.role ? ` • Role: ${p.role}` : ''} (${getProductImages(p).length} photos)</small>
-          </td>
-          <td>${getProductCategories(p).join(' • ')}</td>
-          <td><strong>${cur} ${Number(p.offerPrice || 0).toLocaleString()}</strong></td>
-          <td>
-            <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
-            <button class="btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
+            <button class="btn btn-outline" onclick="editProduct('${p.id}')">Edit</button>
+            <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
           </td>
         </tr>
       `).join('');
-    }
 
-    function formatOrderItemsSummary(items) {
-      return (items || []).map(i => {
-        const detail = i.unitDetail ? ` (${i.unitDetail})` : ` ×${i.qty}`;
-        return `${i.name}${detail}`;
-      }).join(', ');
-    }
+      document.getElementById('adminCatTable').innerHTML = state.categories.map(c => `
+        <tr><td>${c}</td><td><button class="btn btn-danger" onclick="deleteCategory('${c.replace(/'/g, "\\'")}')">Delete</button></td></tr>
+      `).join('');
 
-    function renderAdminOrders() {
-      const cur = state.settings.currency || 'Rs.';
-      document.getElementById('adminOrderTable').innerHTML = state.orders.length ? state.orders.map(o => `
-        <tr>
-          <td><strong>${o.id}</strong><br/><small>${o.date}</small></td>
-          <td>${o.customer}<br/><small>${o.phone}</small></td>
-          <td>${formatOrderItemsSummary(o.items)}</td>
-          <td><strong>${Number(o.total || 0) > 0 ? `${cur} ${Number(o.total).toLocaleString()}` : 'Pending Quotation'}</strong></td>
-          <td><span class="status-pending">${Number(o.total || 0) > 0 ? 'Quoted' : 'Selection Received'}</span></td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="openQuotationEditor('${o.id}', false)">📝 Quotation</button>
-            <button class="btn-soft" onclick="openBillById('${o.id}', false)">🧾 Bill Photo</button>
-            <button class="btn-success" onclick="completeOrder('${o.id}')">✅ Complete</button>
-          </td>
-        </tr>
-      `).join('') : '<tr><td colspan="6">No active customer selections pending.</td></tr>';
-    }
-
-    function renderQuotationQueue() {
-      const tbody = document.getElementById('adminQuotationQueueTable');
-      if (!tbody) return;
-      const cur = state.settings.currency || 'Rs.';
-      const combined = [
-        ...state.orders.map(o => ({ ...o, _completed: false })),
-        ...state.completedOrders.map(o => ({ ...o, _completed: true }))
-      ];
-      tbody.innerHTML = combined.length ? combined.map(o => `
-        <tr>
-          <td><strong>${o.id}</strong><br/><small>${o.date || ''}</small></td>
-          <td>${o.customer}<br/><small>${o.phone}</small></td>
-          <td>${formatOrderItemsSummary(o.items)}</td>
-          <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="openQuotationEditor('${o.id}', ${o._completed})">📝 Prepare / Edit Quotation</button>
-            <button class="btn-soft" onclick="openBillById('${o.id}', ${o._completed})">🧾 Bill Photo</button>
-          </td>
-        </tr>
-      `).join('') : '<tr><td colspan="5">No requests available for quotation yet.</td></tr>';
-    }
-
-    function renderAdminCompletedOrders() {
-      const cur = state.settings.currency || 'Rs.';
-      document.getElementById('adminCompletedOrderTable').innerHTML = state.completedOrders.length ? state.completedOrders.map(o => `
-        <tr>
-          <td><strong>${o.id}</strong><br/><small>Requested: ${o.date}</small></td>
-          <td>${o.customer}<br/><small>${o.phone}</small></td>
-          <td>${formatOrderItemsSummary(o.items)}</td>
-          <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
-          <td><span class="status-completed">Completed</span><br/><small>${o.completedAt || ''}</small></td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="openQuotationEditor('${o.id}', true)">📝 Edit Quotation</button>
-            <button class="btn-soft" onclick="openBillById('${o.id}', true)">🧾 Bill Photo</button>
-            <button class="btn-outline" onclick="reopenOrder('${o.id}')">↩️ Move to Active</button>
-          </td>
-        </tr>
-      `).join('') : '<tr><td colspan="6">No completed quotations yet.</td></tr>';
-    }
-
-    function renderReports() {
-      const cur = state.settings.currency || 'Rs.';
-      const allOrders = [...state.orders, ...state.completedOrders];
-      const rev = allOrders.reduce((s, o) => s + Number(o.total || 0), 0);
-      const sav = allOrders.reduce((s, o) => s + Number(o.savings || 0), 0);
-      document.getElementById('repActiveOrders').textContent = state.orders.length;
-      document.getElementById('repCompletedOrders').textContent = state.completedOrders.length;
-      document.getElementById('repRevenue').textContent = cur + ' ' + rev.toLocaleString();
-      document.getElementById('repSavings').textContent = cur + ' ' + sav.toLocaleString();
-    }
-
-    function downloadCSVReport() {
-      const allOrders = [
-        ...state.orders.map(o => ({ ...o, status: 'Pending' })),
-        ...state.completedOrders.map(o => ({ ...o, status: 'Completed' }))
-      ];
-      let csv = 'Request ID,Date,Customer,Phone,Address,Quotation Total,Savings,Status\n';
-      allOrders.forEach(o => {
-        csv += `"${o.id}","${o.date}","${o.customer}","${o.phone}","${o.address}",${o.total},${o.savings || 0},"${o.status}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'AK_Bathware_Ceramic_Quotations.csv';
-      a.click();
-    }
-
-    function loadSettingsForm() {
-      const s = state.settings;
-      document.getElementById('setShopName').value = s.shopName;
-      document.getElementById('setTagline').value = s.tagline;
-      document.getElementById('setAddress').value = s.address;
-      document.getElementById('setPhone').value = s.phone;
-      document.getElementById('setWhatsapp').value = s.whatsapp;
-      document.getElementById('setCurrency').value = s.currency;
-      document.getElementById('setHours').value = s.hours;
-      document.getElementById('setNewPin').value = '';
-    }
-
-    async function saveSettings() {
-      const s = state.settings;
-      s.shopName = document.getElementById('setShopName').value.trim() || s.shopName;
-      s.tagline = document.getElementById('setTagline').value.trim();
-      s.address = document.getElementById('setAddress').value.trim();
-      s.phone = document.getElementById('setPhone').value.trim();
-      s.whatsapp = document.getElementById('setWhatsapp').value.trim();
-      s.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
-      s.hours = document.getElementById('setHours').value.trim();
-
-      const newPin = document.getElementById('setNewPin').value.trim();
-      if (newPin) {
-        s.pin = newPin;
-        document.getElementById('setNewPin').value = '';
-      }
-
-      saveState();
-      renderAll();
-
-      if (sbClient) {
-        await sbClient.from('store_settings').upsert({
-          id: 'main',
-          admin_pin: s.pin,
-          whatsapp_number: s.whatsapp
-        });
-      }
-      showToast('✅ Shop settings & PIN saved to Cloud!');
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'AKBathwareCeramic_Backup.json';
-      a.click();
-    }
-
-    function importBackup(input) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const rawCats = Array.isArray(parsed.categories) && parsed.categories.length
-            ? parsed.categories.slice(0, 2)
-            : ['Category 1', 'Category 2'];
-          while (rawCats.length < 2) rawCats.push(`Category ${rawCats.length + 1}`);
-
-          state = {
-            ...DEFAULT_STATE,
-            ...parsed,
-            categories: rawCats,
-            roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : [...DEFAULT_ROLES],
-            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-            brands: Array.isArray(parsed.brands) ? parsed.brands : [...DEFAULT_BRANDS],
-            orders: parsed.orders || [],
-            completedOrders: parsed.completedOrders || [],
-            reviews: parsed.reviews || []
-          };
-          saveState();
-          renderAll();
-          openAdminPanel();
-          showToast('✅ Backup restored successfully!');
-        } catch (err) {
-          showToast('❌ Invalid backup file!');
-        }
-      };
-      reader.readAsText(file);
+      document.getElementById('adminBrandTable').innerHTML = state.brands.map(b => `
+        <tr><td>${b}</td><td><button class="btn btn-danger" onclick="deleteBrand('${b.replace(/'/g, "\\'")}')">Delete</button></td></tr>
+      `).join('');
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
 
-    function checkOrderQueryParam() {
-      const orderId = new URLSearchParams(window.location.search).get('order');
-      if (!orderId) return;
-      const found = [...state.orders, ...state.completedOrders].find(o => String(o.id) === String(orderId));
-      if (found) setTimeout(() => renderBillModal(found), 250);
-    }
-
-    initAdminPhotoSlots();
     renderAll();
-    checkOrderQueryParam();
-    loadFromCloud(false).then(() => checkOrderQueryParam());
+    loadFromSupabase();
   </script>
 </body>
 </html>
